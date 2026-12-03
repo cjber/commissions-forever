@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
       # Every tool version this job runs lives in this checkout's tools/toolchain.json, which the action reads (its
       # manifest input defaults to that file, resolved against the workspace) and installs and verifies each pin from.
-      - uses: cjber/forever-core/.github/actions/toolchain@2596f68e68f9a727496a19f3f801c8a7039357d2 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@1e8bf0634a2fc2b0eaae811688090b45372175d4 # main
         with:
           tools: lua stylua
       - run: luacheck .
@@ -75,7 +75,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       # The Python tools are tools/pyproject.toml's dev group, resolved in tools/uv.lock; uv keeps the environment at
       # tools/.venv, which every linter ignores.
       - run: uv run --project tools --frozen --group dev ruff check tools
@@ -103,7 +103,7 @@ jobs:
           persist-credentials: false
       # Every tool version this job runs lives in this checkout's tools/toolchain.json, which the action reads and
       # installs and verifies each pin from.
-      - uses: cjber/forever-core/.github/actions/toolchain@2596f68e68f9a727496a19f3f801c8a7039357d2 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@1e8bf0634a2fc2b0eaae811688090b45372175d4 # main
         with:
           tools: lua luals
       - run: bash tools/typecheck.sh
@@ -147,7 +147,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       # The Python tools are tools/pyproject.toml's dev group, resolved in tools/uv.lock.
       - run: uv run --project tools --frozen --group dev actionlint
       - run: uv run --project tools --frozen --group dev zizmor --offline .github
@@ -163,7 +163,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # Every tool version this job runs lives in this checkout's tools/toolchain.json.
-      - uses: cjber/forever-core/.github/actions/toolchain@2596f68e68f9a727496a19f3f801c8a7039357d2 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@1e8bf0634a2fc2b0eaae811688090b45372175d4 # main
         with:
           tools: gitleaks
       - name: gitleaks
@@ -196,7 +196,7 @@ jobs:
           persist-credentials: false
       # check_package.py runs each spec over the packaged files and parses the package with the client's grammar,
       # so the job needs both LuaJIT and luac5.1, at tools/toolchain.json's pins.
-      - uses: cjber/forever-core/.github/actions/toolchain@2596f68e68f9a727496a19f3f801c8a7039357d2 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@1e8bf0634a2fc2b0eaae811688090b45372175d4 # main
         id: toolchain
         with:
           tools: lua
