@@ -11,7 +11,7 @@ local kitNamespace = {
 	SafeCallFor = function()
 		return {
 			SafeCall = function(_, _, callback, ...)
-				return callback(...)
+				return true, callback(...)
 			end,
 		}
 	end,
@@ -24,37 +24,49 @@ local kit = assert(kitNamespace.APIKit, "ForeverCore's API kit loads")
 local foreverCore = { APIKit = kit }
 rawset(_G, "ForeverCore", foreverCore)
 
--- The hub asks for one dispatch on the next frame; this stands in for the client's timer.
-local timers = {}
-rawset(_G, "C_Timer", {
-	After = function(_, callback)
-		timers[#timers + 1] = callback
-	end,
-})
-local function nextFrame()
-	local due = timers
-	timers = {}
-	for _, callback in ipairs(due) do
-		callback()
-	end
-end
+-- The hub shows one hidden frame per subscriber when a change is queued; its OnUpdate dispatches once the client's
+-- GetTime has moved on, which it does once per rendered frame. nextFrame stands in for that render.
+local now = 0
+rawset(_G, "GetTime", function()
+	return now
+end)
 
 -- Core/Core.lua and Core/Stats.lua each build their own event frame; the client creates a frame per call.
 local frames = {}
 rawset(_G, "CreateFrame", function()
-	local frame = {
-		RegisterEvent = function() end,
-		SetScript = function(self, _, handler)
-			self.handler = handler
-		end,
-	}
+	local frame = { scripts = {}, shown = false }
+	frame.RegisterEvent = function() end
+	function frame:SetScript(name, handler)
+		self.scripts[name] = handler
+	end
+	function frame:GetScript(name)
+		return self.scripts[name]
+	end
+	function frame:Show()
+		self.shown = true
+	end
+	function frame:Hide()
+		self.shown = false
+	end
+	function frame:IsShown()
+		return self.shown
+	end
 	frames[#frames + 1] = frame
 	return frame
 end)
+local function nextFrame()
+	now = now + 1
+	for _, frame in ipairs({ unpack(frames) }) do
+		local onUpdate = frame.scripts.OnUpdate
+		if frame.shown and onUpdate then
+			onUpdate(frame, 0)
+		end
+	end
+end
 local function fire(event, ...)
 	for _, frame in ipairs(frames) do
-		if frame.handler then
-			frame.handler(frame, event, ...)
+		if frame.scripts.OnEvent then
+			frame.scripts.OnEvent(frame, event, ...)
 		end
 	end
 end
