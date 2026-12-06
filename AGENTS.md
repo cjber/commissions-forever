@@ -34,6 +34,18 @@ Set `FOREVER_CORE` to a ForeverCore checkout at `tools/forever-core.txt`'s ref w
   (`python3 tools/changelog.py release X.Y.Z`).
 - Render every UI scene (`python3 tools/screenshots.py`) and inspect the PNG at full size.
 
+## Core flows
+
+The flows players rely on, each walked by a scenario that must stay green (WFA-41). A change to
+how one behaves ships as a CurseForge beta first.
+
+- Press the Commissions side tab in the Professions window and the page opens; every native tab hands the window back: `tests/sim/professions_page_scenario.lua`
+- Type `/commissions` and the page opens with the Professions window (after combat when in combat): `tests/sim/professions_page_scenario.lua`
+- Read the Have column of the turn-in materials and watch it follow the bags: `tests/sim/professions_page_scenario.lua`
+- Type in the page's search box to filter the materials and clear it to get them back: `tests/sim/professions_page_scenario.lua`
+- Press Open turn-in route and the active commissions' hand-in NPCs go to Shortest Path Forever: `tests/sim/professions_page_scenario.lua`
+- Hand in a repeatable commission and the page and API count it once: `tests/sim/professions_page_scenario.lua`
+
 ## Standards
 
 - `repo-standards`: the RS-* requirements every cjber and agent-labs-dev repo meets; its `audit.py` checks this repo.
