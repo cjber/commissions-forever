@@ -200,7 +200,8 @@ local function slash(sim)
 	sim:advance(0.1)
 end
 
-local function rows(sim)
+-- The shown material rows of the page's list.
+local function shownRows(sim)
 	local list = {}
 	local scroll
 	for _, child in ipairs({ page(sim):GetChildren() }) do
@@ -213,11 +214,28 @@ local function rows(sim)
 	check(scroll, "no material list on the Commissions page")
 	for _, row in ipairs({ scroll:GetScrollChild():GetChildren() }) do
 		if row:IsShown() and row.name then
-			list[#list + 1] = row.name:GetText()
+			list[#list + 1] = row
 		end
 	end
-	table.sort(list)
-	return table.concat(list, ", ")
+	return list
+end
+
+local function rows(sim)
+	local names = {}
+	for _, row in ipairs(shownRows(sim)) do
+		names[#names + 1] = row.name:GetText()
+	end
+	table.sort(names)
+	return table.concat(names, ", ")
+end
+
+-- What the player reads in the Have column for one material, by its name.
+local function haveCount(sim, name)
+	for _, row in ipairs(shownRows(sim)) do
+		if row.name:GetText() == name then
+			return tonumber(row.count:GetText())
+		end
+	end
 end
 
 local function expectCommissionsPage(sim, why)
@@ -923,3 +941,129 @@ scenario("opening Commissions never calls the blocked trade-skill function", fun
 	check(#messages == beforeOpen, "/commissions said how to open a window that was already open")
 	sim:expectNoErrors(ADDON)
 end)
+
+-- The material list is the page's reason to exist: the player opens it and reads what the bags hold, and a bag
+-- change while the page is open moves the count they read.
+for _, gamepad in ipairs({ false, true }) do
+	scenario("the page's Have column follows the bags, gamepad " .. (gamepad and "on" or "off"), function(sim)
+		world(sim)
+		sim:login()
+		sim:setGamepad(gamepad)
+		sim:openProfessions(164)
+		press(sim, commissionsTab(sim))
+		expectCommissionsPage(sim, "before a bag change")
+		check(haveCount(sim, "Fiery Core") == 2, "Fiery Core is not listed with the bags' 2")
+		check(haveCount(sim, "Dark Iron Ore") == 12, "Dark Iron Ore is not listed with the bags' 12")
+
+		-- The player loots a core and spends all their ore; the open page follows the bags.
+		sim.world.items[17010].count = 5
+		sim.world.items[11370].count = 0
+		sim.events.fire("BAG_UPDATE_DELAYED")
+		sim:advance(0.1)
+		check(haveCount(sim, "Fiery Core") == 5, "the page did not follow a looted core: " .. tostring(rows(sim)))
+		check(haveCount(sim, "Dark Iron Ore") == nil, "a material the bags no longer hold is still listed")
+		check(not sim.G.ProfessionsFrame.BookPage:IsShown(), "a bag change changed the window's page")
+		expectCommissionsPage(sim, "after a bag change")
+		sim:gamepadNavigate()
+		sim:expectNoGamepadTaint(ADDON)
+	end)
+end
+
+-- QuestieDB as the addon reads it: Thorium Brotherhood's commission 123 asks for ore and is handed in to NPC 42, who
+-- stands at 50, 60 in zone 100, which is map 1428. Synthetic public-contract data, never the addon's own copy.
+local QUESTIE_DB = [[
+	LibQuestieDB = {
+		RequireContract = function() return true end,
+		Meta = {
+			QuestMeta = { questKeys = {
+				name = 1, objectives = 2, finishedBy = 3, specialFlags = 4, reputationReward = 5, sourceItemId = 6,
+				startedBy = 7,
+			} },
+			NpcMeta = { npcKeys = { name = 1, spawns = 2, zoneID = 3 } },
+		},
+		Enum = { factionIDs = { THORIUM_BROTHERHOOD = 59 } },
+		Support = { Get = function(name)
+			if name == "ZoneDB" then
+				return { private = {
+					areaIdToUiMapId = "return { [100] = 1428 }",
+					subZoneToParentZone = "return {}",
+				} }
+			end
+		end },
+		Quest = { GetAll = function(id, fields)
+			if id ~= 123 then
+				return nil
+			end
+			if fields[1] == "name" then
+				return { "Dark Iron Commission", { [3] = { { 11370, "Dark Iron Ore", 10 } } }, { { 42 } } }
+			end
+			return { 1, { { 42 } }, { { 59, 10 } }, { [3] = { { 11370, "Dark Iron Ore", 10 } } } }
+		end },
+		Npc = { GetAll = function(id)
+			if id == 42 then
+				return { "Hurley Blackbreath", { [100] = { { 50, 60 } } }, 100 }
+			end
+		end },
+	}
+]]
+
+local function routeButton(sim)
+	local found
+	local function walk(frame)
+		for _, child in ipairs({ frame:GetChildren() }) do
+			if child.GetText and child:GetText() == "Open turn-in route" then
+				found = child
+			end
+			walk(child)
+		end
+	end
+	walk(page(sim))
+	check(found, "no Open turn-in route button on the Commissions page")
+	return found
+end
+
+-- The route is the page's one action: a commission in the quest log, QuestieDB to place its finisher and Shortest
+-- Path Forever to travel there. The player presses the button on the page and the finisher reaches the planner.
+for _, gamepad in ipairs({ false, true }) do
+	scenario("the page's turn-in route reaches Shortest Path, gamepad " .. (gamepad and "on" or "off"), function(sim)
+		world(sim)
+		sim:runAs("QuestieDB", QUESTIE_DB)
+		sim:runAs(
+			"ShortestPathForever",
+			[[
+			ROUTES = {}
+			ShortestPathForever = { API = { NavigateRoute = function(owner, stops)
+				ROUTES[#ROUTES + 1] = { owner = owner, stops = stops }
+				return true
+			end } }
+		]]
+		)
+		sim.impl["C_QuestLog.GetNumQuestLogEntries"] = function()
+			return 1
+		end
+		sim.impl["C_QuestLog.GetInfo"] = function()
+			return { questID = 123, title = "Dark Iron Commission", isHeader = false }
+		end
+		sim.impl["C_QuestLog.GetQuestObjectives"] = function()
+			return { { type = "item", text = "Dark Iron Ore: 12/10", numRequired = 10, finished = true } }
+		end
+		sim:login()
+		sim:setGamepad(gamepad)
+		sim:openProfessions(164)
+		press(sim, commissionsTab(sim))
+		expectCommissionsPage(sim, "before the route")
+		check(haveCount(sim, "Dark Iron Ore") == 12, "the active commission's ore is not listed: " .. rows(sim))
+
+		sim:click(routeButton(sim))
+		sim:expectNoErrors(ADDON)
+		local routes = sim.G.ROUTES
+		check(#routes == 1, "pressing Open turn-in route sent " .. #routes .. " routes")
+		check(routes[1].owner == "CommissionsForever", "the route is not owned by Commissions Forever")
+		local stop = routes[1].stops[1]
+		check(#routes[1].stops == 1 and stop.title == "Hurley Blackbreath", "the route's stop is not the finisher")
+		check(stop.map == 1428 and stop.x == 0.5 and stop.y == 0.6, "the finisher is not placed where QuestieDB has it")
+		expectCommissionsPage(sim, "after the route")
+		sim:gamepadNavigate()
+		sim:expectNoGamepadTaint(ADDON)
+	end)
+end
