@@ -42,7 +42,7 @@ jobs:
       - uses: cjber/forever-core/.github/actions/toolchain@2596f68e68f9a727496a19f3f801c8a7039357d2 # main
         with:
           tools: lua
-      - uses: agent-labs-dev/speedpatrol@a177a9b436f9fe34458f3cec886d82f5044a653b # v0
+      - uses: agent-labs-dev/speedpatrol@130b9c609502998e5a806edaecf003866b661c25 # v0
         with:
           benchmarks: gate.specs
           fail-on-regression: true
