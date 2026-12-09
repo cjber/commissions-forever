@@ -5,7 +5,7 @@ are what the game loads; `tests/*_spec.lua` load them in that order inside a stu
 
 - Keep every saved variable name and every global the TOC exposes unchanged.
 - Generated data, `Libs/` and `tools/forever_tools/` are never edited by hand.
-- QuestieDB's public `LibQuestieDB` contract owns NPC and quest data; never copy its database into this repository.
+- QuestieDB's public contract (`GetLibQuestieDB`) owns NPC and quest data; never copy its database into this repository.
 - Taint: never replace a Blizzard global or hook a secure function a spec does not already hook.
 - Never use the network, and never start the game, Battle.net, Lutris or Wine.
 

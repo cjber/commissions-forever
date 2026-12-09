@@ -26,10 +26,6 @@ end
 
 local function Database(options)
 	return {
-		RequireContract = function(version)
-			fits = fits + 1
-			return version == 2
-		end,
 		Meta = { QuestMeta = { questKeys = questKeys }, NpcMeta = { npcKeys = npcKeys } },
 		Support = { Get = options.zones },
 		Quest = {
@@ -69,9 +65,20 @@ rawset(_G, "C_Item", {
 	end,
 })
 
-local ns = {}
-assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
-rawset(_G, "LibQuestieDB", Database({ zones = Zones("return {[120] = 1}", "return {}") }))
+-- QuestieDB is asked for once per load of the integration, so a spec that changes the library loads it again.
+local ns, current
+local function Fit(library)
+	current = library
+	rawset(_G, "GetLibQuestieDB", function(contract, addonName)
+		assert(contract == 6 and addonName == "CommissionsForever", "the addon asks for contract 6 by name")
+		fits = fits + 1
+		return library
+	end)
+	ns = {}
+	assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
+end
+Fit(Database({ zones = Zones("return {[120] = 1}", "return {}") }))
+fits = 0
 
 -- A bag or log event lists the log's quests; the second event reads the same QuestieDB rows again.
 local first = ns.Questie.ActiveObjectives()
@@ -108,7 +115,7 @@ flaky.Npc.GetAll = function(...)
 	end
 	return flakyRead(...)
 end
-rawset(_G, "LibQuestieDB", flaky)
+Fit(flaky)
 assert(ns.Questie.NPC(77) == nil, "a failed NPC read has no answer")
 down = false
 assert(ns.Questie.NPC(77).name == "Quartermaster", "a recovered NPC reader is read again, not kept absent")
@@ -116,7 +123,7 @@ assert(ns.Questie.NPC(77).name == "Quartermaster", "a recovered NPC reader is re
 -- The map comes from ZoneDB's tables with the overrides QuestieDB applies in front of them.
 local function Place(spawns, area, parent, areaOverride, parentOverride)
 	local installed = Database({ zones = Zones(area, parent, areaOverride, parentOverride), spawns = spawns })
-	rawset(_G, "LibQuestieDB", installed)
+	Fit(installed)
 	return ns.Questie.NPC(42)
 end
 
@@ -135,12 +142,14 @@ npc = Place(
 )
 assert(npc.map == 2, "a subzone uses its overridden parent's map")
 
--- A library that loads after the first call, or replaces the fitted one, is fitted and read again.
-local installed = rawget(_G, "LibQuestieDB")
-rawset(_G, "LibQuestieDB", nil)
+-- A QuestieDB that loads after the first call is fitted and read then. Until it can answer nothing is settled.
+local installed = current
+rawset(_G, "GetLibQuestieDB", nil)
+ns = {}
+assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
 assert(not ns.Questie.Available(), "no library is unavailable")
 assert(next((ns.Questie.ActiveObjectives())) == nil, "no library lists no objectives")
-rawset(_G, "LibQuestieDB", installed)
+Fit(installed)
 questReads = 0
 assert(#ns.Questie.ActiveObjectives() == 2 and questReads == 2, "a library that loads later is read again")
 print("Commissions Forever Questie read specs passed")

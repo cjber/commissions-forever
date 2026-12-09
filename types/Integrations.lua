@@ -2,9 +2,9 @@
 
 -- Optional addons own these APIs; callers test availability before using them.
 
--- QuestieDB's public contract (version 2). Its tables are read through RequireContract, Meta and GetAll.
----@type table?
-LibQuestieDB = nil
+-- QuestieDB's public contract (version 6), asked for by name: nil when QuestieDB refuses it.
+---@type fun(contract: integer, addonName: string): table?
+GetLibQuestieDB = nil
 
 -- Shortest Path Forever's public API (version 1): uiMapID and 0-1 coordinates.
 ---@class CommissionsShortestPathAPI
