@@ -1,7 +1,4 @@
-rawset(_G, "LibQuestieDB", {
-	RequireContract = function(version)
-		return version == 2
-	end,
+local db = {
 	Meta = {
 		QuestMeta = { questKeys = { name = 1, objectives = 2, finishedBy = 3 } },
 		NpcMeta = { npcKeys = { name = 1, spawns = 2, zoneID = 3 } },
@@ -30,7 +27,7 @@ rawset(_G, "LibQuestieDB", {
 			return { "Quartermaster", { [120] = { { 43, 61 } } }, 120 }
 		end,
 	},
-})
+}
 local log = { questID = 123, title = "Logistics Task Briefing IV (log)" }
 rawset(_G, "C_QuestLog", {
 	GetNumQuestLogEntries = function()
@@ -55,8 +52,18 @@ rawset(_G, "C_Item", {
 	end,
 })
 
-local ns = {}
-assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
+-- QuestieDB is asked for once per load of the integration, so a spec that changes the library loads it again.
+local ns
+local Load = assert(loadfile("Integrations/Questie.lua"))
+local function Fit(library)
+	rawset(_G, "GetLibQuestieDB", function(contract, addonName)
+		assert(contract == 6 and addonName == "CommissionsForever", "the addon asks for contract 6 by name")
+		return library
+	end)
+	ns = {}
+	Load("CommissionsForever", ns)
+end
+Fit(db)
 local rows = ns.Questie.ActiveObjectives()
 assert(#rows == 3, "reads every item objective of an active quest")
 assert(rows[1].questID == 123 and rows[1].itemID == 54321 and rows[1].required == 10, "returns quest and count")
@@ -64,7 +71,7 @@ assert(not rows[1].finished, "Runecloth is paired with its own objective, not th
 assert(rows[2].itemID == 54322 and rows[2].required == 20 and rows[2].finished, "Thorium Bar keeps its own progress")
 assert(rows[3].required == nil and not rows[3].finished, "an item the client has not named yet claims no progress")
 assert(rows[1].questName == "Logistics Task Briefing IV", "QuestieDB names the quest")
-local questDB = rawget(_G, "LibQuestieDB").Quest
+local questDB = db.Quest
 local questieGetAll = questDB.GetAll
 questDB.GetAll = function()
 	local values = questieGetAll()
@@ -78,7 +85,7 @@ assert(
 	"the quest log's title fills a name QuestieDB lacks"
 )
 questDB.GetAll = questieGetAll
-local questKeys = rawget(_G, "LibQuestieDB").Meta.QuestMeta.questKeys
+local questKeys = db.Meta.QuestMeta.questKeys
 questKeys.sourceItemId = 11
 questDB.GetAll = function(_, fields)
 	assert(fields[4] == "sourceItemId", "requests optional source item through the public reader")
@@ -95,7 +102,6 @@ local npc = ns.Questie.NPC(42)
 assert(npc and npc.name == "Quartermaster" and npc.map == 1, "reads a finisher's map from QuestieDB")
 assert(math.abs(npc.x - 0.43) < 0.001 and math.abs(npc.y - 0.61) < 0.001, "converts QuestieDB coordinates")
 
-local db = rawget(_G, "LibQuestieDB")
 local function ZoneDB(areaMaps, parents)
 	return function()
 		return { private = { areaIdToUiMapId = areaMaps, subZoneToParentZone = parents } }
@@ -175,7 +181,7 @@ for _, case in ipairs(npcCases) do
 	variant.Npc = case.getAll and { GetAll = case.getAll } or db.Npc
 	variant.Support = case.support and { Get = case.support } or db.Support
 	variant.Meta = case.npcKeys and { QuestMeta = db.Meta.QuestMeta, NpcMeta = { npcKeys = case.npcKeys } } or db.Meta
-	rawset(_G, "LibQuestieDB", variant)
+	Fit(variant)
 	local got = ns.Questie.NPC(42)
 	local want = case.want
 	if want == nil then
@@ -188,7 +194,7 @@ for _, case in ipairs(npcCases) do
 		end
 	end
 end
-rawset(_G, "LibQuestieDB", db)
+Fit(db)
 
 -- The route reads every commission in the log by its ID, item objectives or not: a commission whose objectives are
 -- kills or a briefing alone has no item row, and still has a finisher to hand in to (cjber/commissions-forever#350).
@@ -218,10 +224,30 @@ assert(ns.Questie.ActiveCommissions() == nil, "an unclassifiable quest in the lo
 ns.Questie.Category = classify
 questDB.GetAll = questieGetAll
 
-rawset(_G, "LibQuestieDB", nil)
+Fit(nil)
 assert(not ns.Questie.Available(), "QuestieDB is unavailable without the library")
 assert(next((ns.Questie.ActiveObjectives())) == nil, "no library lists no objectives")
 assert(next(ns.Questie.ActiveCommissions()) == nil, "no library lists no commissions")
 assert(ns.Questie.NPC(42) == nil, "no library finds no NPC")
+
+-- A refused contract (GetLibQuestieDB answers nil) and a QuestieDB from before contract 6 (only the global) both
+-- degrade silently, and the old global still serves.
+rawset(_G, "GetLibQuestieDB", nil)
+ns = {}
+Load("CommissionsForever", ns)
+assert(not ns.Questie.Available(), "neither the function nor the global is unavailable")
 rawset(_G, "LibQuestieDB", db)
+assert(ns.Questie.Available(), "a QuestieDB that loads later through the global is picked up")
+assert(ns.Questie.NPC(42).name == "Quartermaster", "the old global serves")
+rawset(_G, "LibQuestieDB", nil)
+local asked = 0
+rawset(_G, "GetLibQuestieDB", function()
+	asked = asked + 1
+end)
+ns = {}
+Load("CommissionsForever", ns)
+assert(not ns.Questie.Available() and ns.Questie.NPC(42) == nil, "a refused contract is unavailable")
+assert(next((ns.Questie.ActiveObjectives())) == nil, "a refused contract lists nothing")
+assert(asked == 1, "a refused contract is asked once, not on every read")
+Fit(db)
 print("Commissions Forever Questie specs passed")

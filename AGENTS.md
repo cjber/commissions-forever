@@ -22,7 +22,7 @@ Set `FOREVER_CORE` to a ForeverCore checkout at `tools/forever-core.txt`'s ref w
   frames, functions, userdata or client tables.
 - The materials ledger attaches to the native Professions window. Active quests and inventory come from client APIs,
   re-scanned on quest and bag events. No idle `OnUpdate`.
-- NPC names and coordinates come only from QuestieDB's public `LibQuestieDB` contract: never copy its database here.
+- NPC names and coordinates come only from QuestieDB's public contract, asked for through `GetLibQuestieDB`: never copy its database here.
   Quest requirements come from the active quest log; never invent requirements or coordinates. `Data/TurnIns.lua` holds only item and faction metadata;
   never infer a task's required items from its title. Routes belong to `ShortestPathForever.API.NavigateRoute`.
 - QuestieDB, SkillUp Forever and Shortest Path Forever are all optional: the addon works without each.

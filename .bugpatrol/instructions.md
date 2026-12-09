@@ -6,7 +6,7 @@ game client, and this patrol never starts it (see the rules below). What runs he
 feature. Run a spec with `luajit tests/<name>_spec.lua`; a failing spec exits non-zero and prints the
 failed assertion. `luacheck <file>` lints a file.
 
-The addon reads quest data only through QuestieDB's public `LibQuestieDB` contract, and treats SkillUp
+The addon reads quest data only through QuestieDB's public contract (`GetLibQuestieDB`), and treats SkillUp
 Forever and Shortest Path Forever as optional. A spec that stubs one of them missing is checking a
 supported install, not a broken one.
 

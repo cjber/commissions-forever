@@ -838,8 +838,7 @@ scenario("completion records count only supported turn-in events", function(sim)
 	sim:runAs(
 		"QuestieDB",
 		[[
-		LibQuestieDB = {
-			RequireContract = function() return true end,
+		local library = {
 			Meta = { QuestMeta = { questKeys = {
 				specialFlags = 1, finishedBy = 2, reputationReward = 3,
 				objectives = 4, sourceItemId = 5, startedBy = 6,
@@ -851,6 +850,7 @@ scenario("completion records count only supported turn-in events", function(sim)
 				end
 			end },
 		}
+		GetLibQuestieDB = function() return library end
 	]]
 	)
 	sim:login()
@@ -972,8 +972,7 @@ end
 -- QuestieDB as the addon reads it: Thorium Brotherhood's commission 123 asks for ore and is handed in to NPC 42, who
 -- stands at 50, 60 in zone 100, which is map 1428. Synthetic public-contract data, never the addon's own copy.
 local QUESTIE_DB = [[
-	LibQuestieDB = {
-		RequireContract = function() return true end,
+	local library = {
 		Meta = {
 			QuestMeta = { questKeys = {
 				name = 1, objectives = 2, finishedBy = 3, specialFlags = 4, reputationReward = 5, sourceItemId = 6,
@@ -1005,6 +1004,7 @@ local QUESTIE_DB = [[
 			end
 		end },
 	}
+	GetLibQuestieDB = function() return library end
 ]]
 
 local function routeButton(sim)

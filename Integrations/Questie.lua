@@ -1,4 +1,4 @@
-local _, ns = ...
+local addonName, ns = ...
 
 if ns.broken then
 	return
@@ -7,8 +7,8 @@ end
 local Questie = {}
 ns.Questie = Questie
 
--- The contract this file was written against. QuestieDB checks a range, so a newer additive release works.
-local CONTRACT = 2
+-- The contract this file was written against, asked of QuestieDB by name through GetLibQuestieDB.
+local CONTRACT = 6
 
 local function ParseTable(source)
 	if type(source) ~= "string" then
@@ -65,7 +65,7 @@ local quests = {}
 
 -- Each quest's commission category, and "not a commission", kept per quest ID for the session like its row: the bag
 -- and log events re-ask about the same quests, and classification does not change while the library stays installed.
--- false is the answer "not a commission", so only a library that is fitted again clears it.
+-- false is the answer "not a commission", and the library is fitted once.
 ---@type table<integer, string|false>
 local categories = {}
 
@@ -74,28 +74,33 @@ local categories = {}
 ---@type table<integer, {name: string, map: integer?, x: number?, y: number?}|false>
 local npcs = {}
 
--- QuestieDB as this file reads it, fitted once so the contract check and its zone tables cost one pass. A
--- library that replaces the one held is fitted again, so one that loads later is picked up.
----@type table?
-local fitted
+-- QuestieDB as this file reads it, fitted once so its zone tables cost one pass. GetLibQuestieDB is asked once, since
+-- a refused contract makes QuestieDB tell the player; until QuestieDB can answer at all (it may load after this
+-- addon) nothing is settled, so the next call asks again.
 ---@type table?
 local library
 ---@type CommissionsQuestieZones?
 local libraryZones
--- Rises every time a different library is fitted, so a caller holding answers from the old one can tell.
+local settled = false
+-- Rises when a library is fitted, so a caller holding answers read before it can tell.
 local generation = 0
 
 ---@return table?, CommissionsQuestieZones?
 local function Library()
-	local lib = LibQuestieDB
-	if lib ~= fitted then
+	if not settled then
+		local lib
+		if GetLibQuestieDB then
+			lib = GetLibQuestieDB(CONTRACT, addonName) -- nil when refused
+		else
+			lib = rawget(_G, "LibQuestieDB") -- a QuestieDB from before contract 6
+		end
+		if lib == nil and not GetLibQuestieDB then
+			return nil, nil
+		end
+		settled = true
 		generation = generation + 1
-		fitted, library, libraryZones, quests, categories, npcs = lib, nil, nil, {}, {}, {}
-		if type(lib) == "table" and type(lib.RequireContract) == "function" then
-			local ok, compatible = pcall(lib.RequireContract, CONTRACT)
-			if ok and compatible and type(lib.Quest) == "table" and type(lib.Quest.GetAll) == "function" then
-				library, libraryZones = lib, Zones(lib)
-			end
+		if type(lib) == "table" and type(lib.Quest) == "table" and type(lib.Quest.GetAll) == "function" then
+			library, libraryZones = lib, Zones(lib)
 		end
 	end
 	return library, libraryZones
@@ -194,8 +199,7 @@ function Questie.Available()
 	return Library() ~= nil
 end
 
--- The fitted library's generation: it rises when a different library is fitted, so a scan held from the old one
--- is not reused.
+-- The fitted library's generation: it rises when the library is fitted, so a scan read before it is not reused.
 ---@return integer
 function Questie.Generation()
 	Library()

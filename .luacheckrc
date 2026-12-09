@@ -60,7 +60,7 @@ read_globals = {
 	"issecretvalue",
 	"IsShiftKeyDown",
 	"Item",
-	"LibQuestieDB",
+	"GetLibQuestieDB",
 	"loadstring",
 	"MerchantFrame",
 	"Mixin",

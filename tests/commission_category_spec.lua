@@ -8,9 +8,6 @@ for index, field in ipairs(fields) do
 	keys[field] = index
 end
 local db = {
-	RequireContract = function()
-		return true
-	end,
 	Meta = { QuestMeta = { questKeys = keys } },
 	Enum = {
 		factionIDs = {
@@ -36,8 +33,15 @@ local db = {
 		end,
 	},
 }
-rawset(_G, "LibQuestieDB", db)
-assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
+-- QuestieDB is asked for once per load of the integration, so a spec that changes the library loads it again.
+local Load = assert(loadfile("Integrations/Questie.lua"))
+local function Fit(library)
+	rawset(_G, "GetLibQuestieDB", function()
+		return library
+	end)
+	Load("CommissionsForever", ns)
+end
+Fit(db)
 -- A classification is kept per quest ID for the session, so each check asks about its own quest.
 local nextID = 100
 local function NewID()
@@ -120,13 +124,13 @@ end
 assert(ns.Questie.CommissionCategory(retried) == nil, "a failed read answers nothing")
 db.Quest.GetAll = reader
 assert(ns.Questie.CommissionCategory(retried) == "thoriumBrotherhood", "a failed read is asked again")
--- A library that is fitted again is a new source, so the classifications it gave are forgotten.
+-- A library that is fitted again (the integration loaded afresh) is a new source: it gives no old classification.
 row = Objective(59, 99999)
 local replacement = {}
 for key, value in pairs(db) do
 	replacement[key] = value
 end
-rawset(_G, "LibQuestieDB", replacement)
+Fit(replacement)
 assert(ns.Questie.CommissionCategory(cached) == nil, "a replaced library forgets the old classifications")
 row = Objective(59, 11370)
 
@@ -162,6 +166,6 @@ reverseID = nil
 rawset(_G, "C_QuestLog", nil)
 keys.name = nil
 
-rawset(_G, "LibQuestieDB", nil)
+Fit(nil)
 Check(nil, "missing companion records nothing")
 print("Commissions stable-ID category specs passed")
