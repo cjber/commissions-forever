@@ -6,6 +6,10 @@
 
 - Ships with the same shared code as your other Forever addons, so they keep working together.
 
+### Changed
+
+- Reads QuestieDB through its new GetLibQuestieDB entry point, so turn-in NPC names and places keep working with newer QuestieDB releases.
+
 ## [0.4.28] - 2026-12-05
 
 <!-- forever-core-sync -->
