@@ -54,13 +54,14 @@ rawset(_G, "C_Item", {
 
 -- QuestieDB is asked for once per load of the integration, so a spec that changes the library loads it again.
 local ns
+local Load = assert(loadfile("Integrations/Questie.lua"))
 local function Fit(library)
 	rawset(_G, "GetLibQuestieDB", function(contract, addonName)
 		assert(contract == 6 and addonName == "CommissionsForever", "the addon asks for contract 6 by name")
 		return library
 	end)
 	ns = {}
-	assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
+	Load("CommissionsForever", ns)
 end
 Fit(db)
 local rows = ns.Questie.ActiveObjectives()
@@ -233,7 +234,7 @@ assert(ns.Questie.NPC(42) == nil, "no library finds no NPC")
 -- degrade silently, and the old global still serves.
 rawset(_G, "GetLibQuestieDB", nil)
 ns = {}
-assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
+Load("CommissionsForever", ns)
 assert(not ns.Questie.Available(), "neither the function nor the global is unavailable")
 rawset(_G, "LibQuestieDB", db)
 assert(ns.Questie.Available(), "a QuestieDB that loads later through the global is picked up")
@@ -244,7 +245,7 @@ rawset(_G, "GetLibQuestieDB", function()
 	asked = asked + 1
 end)
 ns = {}
-assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
+Load("CommissionsForever", ns)
 assert(not ns.Questie.Available() and ns.Questie.NPC(42) == nil, "a refused contract is unavailable")
 assert(next((ns.Questie.ActiveObjectives())) == nil, "a refused contract lists nothing")
 assert(asked == 1, "a refused contract is asked once, not on every read")

@@ -34,11 +34,12 @@ local db = {
 	},
 }
 -- QuestieDB is asked for once per load of the integration, so a spec that changes the library loads it again.
+local Load = assert(loadfile("Integrations/Questie.lua"))
 local function Fit(library)
 	rawset(_G, "GetLibQuestieDB", function()
 		return library
 	end)
-	assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
+	Load("CommissionsForever", ns)
 end
 Fit(db)
 -- A classification is kept per quest ID for the session, so each check asks about its own quest.

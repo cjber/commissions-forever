@@ -67,6 +67,7 @@ rawset(_G, "C_Item", {
 
 -- QuestieDB is asked for once per load of the integration, so a spec that changes the library loads it again.
 local ns, current
+local Load = assert(loadfile("Integrations/Questie.lua"))
 local function Fit(library)
 	current = library
 	rawset(_G, "GetLibQuestieDB", function(contract, addonName)
@@ -75,7 +76,7 @@ local function Fit(library)
 		return library
 	end)
 	ns = {}
-	assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
+	Load("CommissionsForever", ns)
 end
 Fit(Database({ zones = Zones("return {[120] = 1}", "return {}") }))
 fits = 0
@@ -146,7 +147,7 @@ assert(npc.map == 2, "a subzone uses its overridden parent's map")
 local installed = current
 rawset(_G, "GetLibQuestieDB", nil)
 ns = {}
-assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", ns)
+Load("CommissionsForever", ns)
 assert(not ns.Questie.Available(), "no library is unavailable")
 assert(next((ns.Questie.ActiveObjectives())) == nil, "no library lists no objectives")
 Fit(installed)
