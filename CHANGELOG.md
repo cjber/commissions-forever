@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.32] - 2026-12-11
+
+<!-- forever-core-sync -->
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
 ## [0.4.31] - 2026-12-09
 
 <!-- forever-core-sync -->
