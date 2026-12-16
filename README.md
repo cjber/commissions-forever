@@ -94,6 +94,8 @@ For help, ideas and each day's release notes, join [cjber's Workshop on Discord]
 
 Run `tools/gate.sh` for the lint and the specs, and `python3 tools/screenshots.py` to render the UI scenes. Set `FOREVER_CORE` to a ForeverCore checkout at the ref in `tools/forever-core.txt` when it is not at `../forever-core`.
 
+**Translating:** German, French, Spanish, Brazilian Portuguese, Russian, Korean and Chinese, machine translated; corrections welcome through the [translation form](https://github.com/cjber/commissions-forever/issues/new?template=translation.yml).
+
 ## Credits
 
 Quest and NPC data come from [QuestieDB](https://www.curseforge.com/wow/addons/questie), recipe materials from [SkillUp Forever](https://www.curseforge.com/wow/addons/skillup-forever) and routes from [Shortest Path Forever](https://www.curseforge.com/wow/addons/shortest-path-forever), all read at runtime with nothing copied. The ideas of listing the Argent Dawn turn-ins, showing reputation per hand-in and dropping an Exalted faction came from [Argent Dawn Grinder](https://www.curseforge.com/wow/addons/project-2750), [Muffin Factionizer](https://www.curseforge.com/wow/addons/muffinfactionizer) and [Exalted](https://www.curseforge.com/wow/addons/exalted); no code was copied from any of them. [THIRD_PARTY.md](THIRD_PARTY.md) lists every input.

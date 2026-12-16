@@ -1,0 +1,58 @@
+-- Machine translated (2026-12-16); corrections welcome: https://github.com/cjber/commissions-forever/issues/new?template=translation.yml
+local _, ns = ...
+if GetLocale() ~= "frFR" then
+	return
+end
+local L = ns.L
+
+L["%d more reputation reaches %s."] = "%d de réputation de plus permet d'atteindre %s."
+L["%d to %s"] = "%d pour %s"
+L["%s could not start. Reinstall %s to fix this."] = "%s n'a pas pu démarrer. Réinstallez %s pour corriger cela."
+L["%s needs ForeverCore. Install it from CurseForge, or choose Reinstall on ForeverCore in the CurseForge app."] =
+	"%s nécessite ForeverCore. Installez-le depuis CurseForge, ou choisissez Réinstaller pour ForeverCore dans l'application CurseForge."
+L["%s: %s are out of date. Update them to fix this."] =
+	"%s : %s sont obsolètes. Mettez-les à jour pour corriger cela."
+L["%s: %s is out of date. Update it to fix this."] = "%s : %s est obsolète. Mettez-le à jour pour corriger cela."
+L["%s: ForeverCore is turned off. Enable it in the AddOns list to fix this."] =
+	"%s : ForeverCore est désactivé. Activez-le dans la liste des addons pour corriger cela."
+L["%s: the installed ForeverCore is another addon (%s). Remove it and install ForeverCore from CurseForge."] =
+	"%s : le ForeverCore installé est un autre addon (%s). Supprimez-le et installez ForeverCore depuis CurseForge."
+L["+%d %s"] = "+%d %s"
+L["+%d reputation"] = "+%d de réputation"
+L["Commissions Forever"] = "Commissions Forever"
+L["Commissions Forever report"] = "Rapport de Commissions Forever"
+L["Commissions opens in the Professions window. Learn a profession to use it."] =
+	"Commissions s'ouvre dans la fenêtre des métiers. Apprenez un métier pour l'utiliser."
+L["Commissions opens in the Professions window. Open it from your spellbook."] =
+	"Commissions s'ouvre dans la fenêtre des métiers. Ouvrez-la depuis votre livre de sorts."
+L["Commissions opens when combat ends."] = "Commissions s'ouvre à la fin du combat."
+L["Hand-ins to a faction you have at Exalted give nothing, so they are left out."] =
+	"Les remises à une faction avec laquelle vous êtes Exalté ne rapportent rien, elles sont donc omises."
+L["Handing this in gives %s."] = "Remettre ceci donne %s."
+L["Have"] = "Possédé"
+L["Install QuestieDB to find where your commissions are handed in."] =
+	"Installez QuestieDB pour trouver où rendre vos commandes."
+L["Install QuestieDB to see your active turn-ins."] = "Installez QuestieDB pour voir vos remises actives."
+L["Install Shortest Path Forever to get a turn-in route."] =
+	"Installez Shortest Path Forever pour obtenir un itinéraire de remise."
+L["Item %d"] = "Objet %d"
+L["Material"] = "Matériau"
+L["Need"] = "Requis"
+L["Need shows once the quest is in your log, because only the log says how many it asks."] =
+	"Requis s'affiche une fois la quête dans votre journal, car seul le journal indique combien elle en demande."
+L["No quest in your log is a commission. Accept one, then try again."] =
+	"Aucune quête de votre journal n'est une commande. Acceptez-en une, puis réessayez."
+L["No tracked materials found"] = "Aucun matériau suivi trouvé"
+L["Not picked up yet"] = "Pas encore récupérée"
+L["Not picked up yet. Get it from %s."] = "Pas encore récupérée. Obtenez-la auprès de %s."
+L["Not picked up yet. QuestieDB does not know who gives it."] =
+	"Pas encore récupérée. QuestieDB ne sait pas qui la donne."
+L["Not picked up: %s"] = "Non récupérée : %s"
+L["Open turn-in route"] = "Ouvrir l'itinéraire de remise"
+L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB."] =
+	"QuestieDB ne peut pas dire lesquelles de vos quêtes sont des commandes. Mettez QuestieDB à jour."
+L["QuestieDB does not know where your commissions are handed in."] =
+	"QuestieDB ne sait pas où vos commandes sont rendues."
+L["Shortest Path Forever could not start the route."] = "Shortest Path Forever n'a pas pu démarrer l'itinéraire."
+L["Turn-in"] = "Remise"
+L["Turn-ins recorded on this character: %d"] = "Remises enregistrées sur ce personnage : %d"

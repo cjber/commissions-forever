@@ -42,6 +42,8 @@ Type `/commissions` to open the page in the Professions window, or press the Com
 
 For a bug report, paste `/commissions report`.
 
+Translated into German, French, Spanish, Brazilian Portuguese, Russian, Korean and Chinese (machine translated; corrections welcome through the [translation form](https://github.com/cjber/commissions-forever/issues/new?template=translation.yml)).
+
 <!-- forever-family:start -->
 
 ## The Forever addons

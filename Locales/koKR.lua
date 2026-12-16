@@ -1,0 +1,62 @@
+-- Machine translated (2026-12-16); corrections welcome: https://github.com/cjber/commissions-forever/issues/new?template=translation.yml
+local _, ns = ...
+if GetLocale() ~= "koKR" then
+	return
+end
+local L = ns.L
+
+L["%d more reputation reaches %s."] = "%d 평판을 더 얻으면 %s에 도달합니다."
+L["%d to %s"] = "%d, %s까지"
+L["%s could not start. Reinstall %s to fix this."] =
+	"%s을(를) 시작할 수 없습니다. 해결하려면 %s을(를) 다시 설치하세요."
+L["%s needs ForeverCore. Install it from CurseForge, or choose Reinstall on ForeverCore in the CurseForge app."] =
+	"%s에는 ForeverCore가 필요합니다. CurseForge에서 설치하거나, CurseForge 앱에서 ForeverCore의 다시 설치를 선택하세요."
+L["%s: %s are out of date. Update them to fix this."] =
+	"%s: %s이(가) 오래되었습니다. 해결하려면 업데이트하세요."
+L["%s: %s is out of date. Update it to fix this."] =
+	"%s: %s이(가) 오래되었습니다. 해결하려면 업데이트하세요."
+L["%s: ForeverCore is turned off. Enable it in the AddOns list to fix this."] =
+	"%s: ForeverCore가 꺼져 있습니다. 해결하려면 애드온 목록에서 켜세요."
+L["%s: the installed ForeverCore is another addon (%s). Remove it and install ForeverCore from CurseForge."] =
+	"%s: 설치된 ForeverCore가 다른 애드온(%s)입니다. 그것을 제거하고 CurseForge에서 ForeverCore를 설치하세요."
+L["+%d %s"] = "+%d %s"
+L["+%d reputation"] = "+%d 평판"
+L["Commissions Forever"] = "Commissions Forever"
+L["Commissions Forever report"] = "Commissions Forever 보고서"
+L["Commissions opens in the Professions window. Learn a profession to use it."] =
+	"Commissions는 전문 기술 창에서 열립니다. 사용하려면 전문 기술을 배우세요."
+L["Commissions opens in the Professions window. Open it from your spellbook."] =
+	"Commissions는 전문 기술 창에서 열립니다. 마법책에서 여세요."
+L["Commissions opens when combat ends."] = "Commissions는 전투가 끝나면 열립니다."
+L["Hand-ins to a faction you have at Exalted give nothing, so they are left out."] =
+	"확고한 동맹인 진영에 대한 납품은 아무것도 주지 않으므로 제외됩니다."
+L["Handing this in gives %s."] = "이것을 납품하면 %s을(를) 받습니다."
+L["Have"] = "보유"
+L["Install QuestieDB to find where your commissions are handed in."] =
+	"QuestieDB를 설치하면 의뢰를 어디에 납품하는지 찾을 수 있습니다."
+L["Install QuestieDB to see your active turn-ins."] =
+	"QuestieDB를 설치하면 진행 중인 납품을 볼 수 있습니다."
+L["Install Shortest Path Forever to get a turn-in route."] =
+	"Shortest Path Forever를 설치하면 납품 경로를 받을 수 있습니다."
+L["Item %d"] = "아이템 %d"
+L["Material"] = "재료"
+L["Need"] = "필요"
+L["Need shows once the quest is in your log, because only the log says how many it asks."] =
+	"필요 수량은 퀘스트가 퀘스트 목록에 있어야 표시됩니다. 요구 수량은 퀘스트 목록에만 나와 있기 때문입니다."
+L["No quest in your log is a commission. Accept one, then try again."] =
+	"퀘스트 목록에 의뢰인 퀘스트가 없습니다. 하나를 수락한 뒤 다시 시도하세요."
+L["No tracked materials found"] = "추적 중인 재료가 없습니다"
+L["Not picked up yet"] = "아직 받지 않음"
+L["Not picked up yet. Get it from %s."] = "아직 받지 않았습니다. %s에게서 받으세요."
+L["Not picked up yet. QuestieDB does not know who gives it."] =
+	"아직 받지 않았습니다. QuestieDB는 누가 주는지 모릅니다."
+L["Not picked up: %s"] = "받지 않음: %s"
+L["Open turn-in route"] = "납품 경로 열기"
+L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB."] =
+	"QuestieDB가 어떤 퀘스트가 의뢰인지 알 수 없습니다. QuestieDB를 업데이트하세요."
+L["QuestieDB does not know where your commissions are handed in."] =
+	"QuestieDB가 의뢰를 어디에 납품하는지 알지 못합니다."
+L["Shortest Path Forever could not start the route."] =
+	"Shortest Path Forever가 경로를 시작할 수 없었습니다."
+L["Turn-in"] = "납품"
+L["Turn-ins recorded on this character: %d"] = "이 캐릭터에 기록된 납품: %d"
