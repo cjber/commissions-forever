@@ -1,44 +1,44 @@
-Commissions Forever keeps repeatable turn-ins in view on its own page in the Professions window. It lists the materials in your bags, shows what each active assignment still needs, and sends the remaining stops to Shortest Path Forever.
+Commissions Forever adds a Commissions page to the Professions window. It lists every repeatable turn-in, counts the materials in your bags, shows the reputation each hand-in gives and sends the stops to Shortest Path Forever as one route.
 
-QuestieDB, SkillUp Forever and Shortest Path Forever are optional. QuestieDB supplies active quest finishers and their locations; without it the list still counts your materials.
+QuestieDB, SkillUp Forever and Shortest Path Forever are optional. QuestieDB supplies quest finishers and their locations; without it the list still counts your materials.
 
 Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
 
 [![Join me on Discord](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
 
-**Known limitations**
+![The Commissions page listing turn-in materials, the count in your bags and what each commission needs](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window.png)
 
-- Hand-in places, your active turn-ins and completion counts all need QuestieDB. Without it the window asks you to install it.
-- A turn-in you have not picked up yet shows no row, because the quest log is the only place the game gives its item counts.
-- The Commissions page lives in the Professions window. It opens only once you know a profession, waits until combat ends, and `/commissions` cannot open the Professions window for you.
+Active commissions come first, with the count in your bags beside what the quest still asks for.
 
-![Commissions Forever lists turn-in materials with what you have and what each assignment needs](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window.png)
+![The Commissions list narrowed by the search box to a single commission](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-search.png)
 
-Active assignments come first, with the count in your bags beside what the quest still asks for.
+The search box narrows the list to one material, commission or faction.
 
-![Searching the Commissions list for one assignment's materials](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-search.png)
+![The Commissions page with the turn-in route ready to open](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-route.png)
 
-The search box narrows the list to one material, assignment or faction.
+Open turn-in route sends the stops to Shortest Path Forever.
 
-![Commissions Forever counting bag materials without QuestieDB](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-bags.png)
+![The Commissions page counting bag materials without QuestieDB](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-bags.png)
 
-Without QuestieDB, the list still counts the turn-in materials in your bags.
+Without QuestieDB the page still counts the materials in your bags.
 
 These images are generated previews of the Commissions UI.
 
 ## Features
 
-- **One list for turn-ins.** Argent Dawn writs, Cenarion Circle logistics, Thorium Brotherhood materials, Timbermaw Hold items and Morrowgrain research appear together.
-- **Live counts.** Bag and quest-log changes refresh the list, and active quest objectives fill in the Need column.
-- **Route to the next stop.** Open turn-in route sends the active commission finishers to Shortest Path Forever, which guides you between them.
-- **Recipe materials.** When SkillUp Forever is installed, other addons can ask its public API for the raw reagents behind a recipe.
-- **Observed totals.** Supported hand-ins are counted from the moment you install the addon, and other addons can read the total through its public API.
+- **One list for turn-ins.** Argent Dawn writs, Cenarion Circle Logistics, Thorium Brotherhood, Timbermaw Hold and Morrowgrain research appear together.
+- **Pickups.** Repeatable commissions you have not picked up yet are listed with their quest giver as the stop, counting the materials already in your bags.
+- **Live counts.** Bag and quest log changes refresh the list, and active quests fill in the Need column.
+- **Reputation.** Each row shows the reputation a hand-in gives and how much is left to the next standing. A faction at Exalted leaves the list and the route.
+- **Search.** Narrow the list to one material, commission or faction.
+- **Turn-in route.** Open turn-in route sends the hand-in NPCs and the pickup quest givers to Shortest Path Forever.
+- **Hand-in totals.** Each repeat hand-in is counted from the day you install the addon, and other addons can read the total through its public API.
 
-Completions are counted from real repeat hand-ins from the moment you install the addon. Nothing is backfilled from earlier play, and variable logistics assignments are not guessed from their names.
+Hand-in places, your active commissions and completion counts need QuestieDB. The page opens only once you know a profession, and it waits until combat ends. Nothing is backfilled from earlier play.
 
 ## Usage
 
-Use `/commissions` to open its page in the Professions window. Choose **Open turn-in route** to send the active commission stops to Shortest Path Forever.
+Type `/commissions` to open the page in the Professions window, or press the Commissions tab on the window's side. Choose **Open turn-in route** to send the stops to Shortest Path Forever.
 
 For a bug report, paste `/commissions report`.
 

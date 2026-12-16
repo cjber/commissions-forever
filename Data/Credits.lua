@@ -4,5 +4,9 @@ local _, ns = ...
 
 ns.Credits = {
 	players = {},
-	inspired = {},
+	inspired = {
+		{ name = "Argent Dawn Grinder", what = "A list of the Argent Dawn turn-ins" },
+		{ name = "Muffin Factionizer", what = "Showing reputation gains per hand-in" },
+		{ name = "Exalted", what = "Dropping a faction from the list once it is Exalted" },
+	},
 }
