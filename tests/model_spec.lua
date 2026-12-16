@@ -87,4 +87,41 @@ assert(
 	#rows == 1 and rows[1].category == "cenarionCircle" and rows[1].need == 30,
 	"a Logistics assignment counts as its classified category"
 )
+
+-- A commission not yet in the log lists its item objectives with the bags' count and no required count; it replaces the
+-- bag-only row of the same item, and an Exalted one is not offered (cjber/commissions-forever#340).
+local pickup = { questID = 30, name = "Dark Iron Ore", category = "a", giverIDs = { 42 }, itemIDs = { 1, 2 } }
+local rewards = { [30] = { { factionID = 5, amount = 75 } } }
+local standing = { exalted = false, name = "Faction", toNext = 100, nextLabel = "Revered" }
+local context = {
+	pickups = { pickup },
+	rewards = function(questID)
+		return rewards[questID] or {}
+	end,
+	standing = function()
+		return standing
+	end,
+	factionID = function() end,
+}
+rows = ns.Model.Inventory(function(itemID)
+	return (itemID == 1 or itemID == 3) and 4 or 0
+end, {}, context)
+assert(#rows == 3, "two pickup rows and one bag-only row, not a second row for the offered item: " .. #rows)
+assert(rows[1].itemID == 3 and rows[1].pickup == nil, "the pickup rows come after the rows of the log and the bags")
+assert(rows[2].itemID == 1 and rows[2].count == 4 and rows[2].pickup, "a pickup row holds what the bags hold")
+assert(rows[2].need == nil and rows[2].questID == 30 and rows[2].giverIDs[1] == 42, "no invented count, and its giver")
+assert(rows[3].itemID == 2 and rows[3].count == 0 and rows[3].pickup, "an item the bags lack is still listed")
+assert(rows[2].reputation[1].amount == 75, "a pickup shows its reputation")
+local published = ns.Model.Materials(rows)
+assert(
+	published[2].pickup == true and published[2].need == nil and published[2].reputation[1].factionID == 5,
+	"published"
+)
+published[2].reputation[1].amount = 0
+assert(rows[2].reputation[1].amount == 75, "a published reputation is a fresh copy")
+standing = { exalted = true, toNext = 0 }
+rows = ns.Model.Inventory(function()
+	return 0
+end, {}, context)
+assert(#rows == 0, "a commission that gives nothing is not offered")
 print("Commissions Forever model specs passed")

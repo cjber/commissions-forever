@@ -21,6 +21,7 @@ Core\Require.lua
 Locales\enUS.lua
 Data\TurnIns.lua
 Data\Credits.lua
+Core\Reputation.lua
 Core\Model.lua
 Integrations\Questie.lua
 Integrations\SkillUp.lua

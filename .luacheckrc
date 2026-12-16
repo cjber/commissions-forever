@@ -18,6 +18,7 @@ read_globals = {
 	"C_Item",
 	"C_Map",
 	"C_QuestLog",
+	"C_Reputation",
 	"C_Spell",
 	"C_SpellBook",
 	"C_Texture",

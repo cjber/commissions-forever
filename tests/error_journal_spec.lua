@@ -66,6 +66,16 @@ ns.Questie = {
 	ActiveObjectives = function()
 		return {}
 	end,
+	Pickups = function()
+		return nil
+	end,
+	Rewards = function()
+		return {}
+	end,
+	FactionID = function() end,
+}
+ns.Reputation = {
+	Standing = function() end,
 }
 ns.ShortestPath = {
 	Navigate = function()

@@ -1,7 +1,7 @@
 # CommissionsForever.API
 
 Other addons read Commissions Forever's commission materials, its live quest objectives, its turn-in route and its
-completion totals through the global `CommissionsForever.API`. It is version 2, minor 0. On ForeverCore 1.3.2 or later
+completion totals through the global `CommissionsForever.API`. It is version 2, minor 1. On ForeverCore 1.3.2 or later
 it is also listed by `ForeverCore.APIKit.Addons()`. The full types are in [`types/API.lua`](../types/API.lua).
 
 Every read that returns a table returns a fresh one that you may keep or change. The reads never write: the only member
@@ -39,6 +39,8 @@ Reconstructed from `git log -- Core/API.lua`.
 - `minor` 3: each read's not-ready reason (`nil, reason`) through `ForeverCore.APIKit.NotReady`, and the docs page,
   the types and the contract spec that document this API.
 - `minor` 4: `CommissionCategory`, `Materials` and `Subscribe`.
+- `version` 2, `minor` 1: `Materials()` rows gain `pickup` and `reputation`, and the route includes the givers of
+  commissions not yet picked up.
 
 ## Functions
 
@@ -49,8 +51,9 @@ Reconstructed from `git log -- Core/API.lua`.
   knows, commission or not, or `nil, reason`.
 - `Materials()` returns the window's have-versus-need rows as fresh rows, or `nil, reason`.
 - `NavigateActiveAssignments()` returns `true` when Shortest Path Forever accepted the finishers of every commission
-  in the quest log as one route, else `false`. It reads the log when called, so a commission with no item objective
-  is routed too.
+  in the quest log, and the givers of the commissions not yet picked up, as one route, else `false`. It reads the log
+  when called, so a commission with no item objective is routed too. A commission whose factions are all Exalted is
+  left out.
 - `Stats()` returns one fresh local activity row.
 - `Subscribe(callback)` calls `callback(changes)` on the frame after the rows or completions it names changed, and
   returns an unsubscribe function.
@@ -99,9 +102,13 @@ Forever stores no recipe data and never invents an ingredient.
 | `itemID` | the material's item ID |
 | `have` | how many the bags hold |
 | `need` | optional, the quest log's required count when the client has cached the item |
-| `questID` | optional, the active quest that asks for the item |
+| `questID` | optional, the quest that asks for the item, active or a pickup |
+| `pickup` | optional, `true` for a repeatable commission not yet in the quest log; its `need` is absent until it is |
+| `reputation` | optional, fresh `{ factionID, amount, name, toNext }` entries: what a hand-in gives (QuestieDB's reward) and what is left to the faction's next standing (the client's), for factions below Exalted |
 
-An item an active commission asks for appears once, on that quest's row. It returns `nil, "loading"` before the
+An item an active commission asks for appears once, on that quest's row. A commission whose every rewarded faction is
+Exalted for the character gives nothing and has no row. A repeatable that an NPC starts and the character could accept
+appears as a `pickup` row for each of its item objectives, with `have` from the bags. It returns `nil, "loading"` before the
 addon's first refresh and while QuestieDB is unavailable: an empty list would wrongly say the bags hold nothing and the
 log asks for nothing. The internal turn-in table never leaves the addon; every row here is fresh.
 

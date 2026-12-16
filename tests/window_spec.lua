@@ -438,6 +438,46 @@ assert(window.rows[1].need.text == "-", "unknown requirements are not invented")
 ns.Rows[1].need = 10
 window.Refresh()
 assert(window.rows[1].need.text == "10", "active quest requirements show separately")
+
+-- A row says what a hand-in gives and what is left to the next standing, and its tooltip says what the numbers mean
+-- (cjber/commissions-forever#339). A single-line row keeps its single centred line.
+assert(
+	window.rows[1].reputation.text == "" and window.rows[1].detail.text == "",
+	"a row with no reputation has one line"
+)
+ns.Rows[1].reputation = { { factionID = 529, amount = 75, name = "Argent Dawn", toNext = 8500, nextLabel = "Revered" } }
+window.Refresh()
+assert(
+	window.rows[1].reputation.text == "+75 Argent Dawn",
+	"the reward is on the row: " .. window.rows[1].reputation.text
+)
+assert(
+	window.rows[1].detail.text == "8500 to Revered",
+	"what is left to the next standing: " .. window.rows[1].detail.text
+)
+local explained = table.concat(window.rows[1].notes, " ")
+assert(explained:find("Handing this in gives +75 Argent Dawn", 1, true), "the tooltip names the reward")
+assert(explained:find("Exalted", 1, true), "and says why Exalted factions are left out")
+-- A commission not yet picked up says so, names its giver and keeps its count unknown (#340).
+ns.Questie.NPC = function(npcID)
+	return npcID == 42 and { name = "Hurley Blackbreath" } or nil
+end
+ns.Rows[1].pickup, ns.Rows[1].giverIDs, ns.Rows[1].need, ns.Rows[1].reputation = true, { 41, 42 }, nil, nil
+window.Refresh()
+assert(
+	window.rows[1].detail.text == "Not picked up: Hurley Blackbreath",
+	"the giver is on the row: " .. window.rows[1].detail.text
+)
+assert(window.rows[1].need.text == "?", "an unknown count is a question mark, never an invented number")
+assert(
+	table.concat(window.rows[1].notes, " "):find("Get it from Hurley Blackbreath", 1, true),
+	"the tooltip says where to get it"
+)
+ns.Rows[1].giverIDs = { 41 }
+window.Refresh()
+assert(window.rows[1].detail.text == "Not picked up yet", "a giver QuestieDB does not know is still not picked up")
+ns.Rows[1].pickup, ns.Rows[1].giverIDs = nil, nil
+window.Refresh()
 available = false
 window.Refresh()
 assert(window.notice.shown, "missing QuestieDB is named while bag counts remain")

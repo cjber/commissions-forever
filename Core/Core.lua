@@ -44,6 +44,22 @@ function ns.AwaitingName(itemID)
 	return waitingNames[tonumber(itemID)] == true
 end
 
+-- The first scan of QuestieDB's quests calls back when it finishes, and the window then draws the pickups.
+local function RefreshWhenScanned()
+	ns.Refresh()
+end
+
+---@param pickups CommissionsPickup[]?
+---@return CommissionsModelContext
+local function ModelContext(pickups)
+	return {
+		pickups = pickups,
+		rewards = ns.Questie.Rewards,
+		standing = ns.Reputation.Standing,
+		factionID = ns.Questie.FactionID,
+	}
+end
+
 ---@param scanObjectives boolean? true when the quest log or the item names it matches on may have changed
 function ns.Refresh(scanObjectives)
 	local generation = ns.Questie.Generation and ns.Questie.Generation()
@@ -53,7 +69,8 @@ function ns.Refresh(scanObjectives)
 		objectivesScanned, waitingNames = read == true, waiting or {}
 		scannedGeneration = generation
 	end
-	ns.Rows = ns.Model.Inventory(ItemCount, ns.ActiveObjectives)
+	ns.Pickups = ns.Questie.Pickups(RefreshWhenScanned)
+	ns.Rows = ns.Model.Inventory(ItemCount, ns.ActiveObjectives, ModelContext(ns.Pickups))
 	ns.Refreshed = true
 	ns.APIChanged("refresh")
 	if ns.Window and ns.Window.Refresh then
@@ -68,7 +85,9 @@ function ns.Toggle()
 end
 
 -- Every commission in the log sends its finishers as one route, whatever its objectives: a kill or briefing
--- assignment has no item row and still has someone to hand in to. A route that cannot start says why:
+-- assignment has no item row and still has someone to hand in to. The givers of the commissions not yet picked up join
+-- it. A commission whose every rewarded faction is Exalted gives nothing, so it is left out. A route that cannot
+-- start says why:
 -- "questie" (QuestieDB is not loaded), "unclassified" (it cannot classify a quest in the log), "none" (no commission
 -- in the log), "unplaced" (no finisher has a known place),
 -- "shortestPath" (Shortest Path Forever is not loaded) or "declined" (it would not start the route).
@@ -81,12 +100,10 @@ function ns.NavigateActiveAssignments()
 	if not commissions then
 		return false, "unclassified"
 	end
-	if #commissions == 0 then
-		return false, "none"
-	end
-	local stops, seen = {}, {}
-	for _, commission in ipairs(commissions) do
-		for _, npcID in ipairs(commission.npcIDs) do
+	local stops, seen, any = {}, {}, false
+	local function AddStops(npcIDs)
+		any = true
+		for _, npcID in ipairs(npcIDs) do
 			if not seen[npcID] then
 				seen[npcID] = true
 				local npc = ns.Questie.NPC(npcID)
@@ -95,6 +112,20 @@ function ns.NavigateActiveAssignments()
 				end
 			end
 		end
+	end
+	local context = ModelContext()
+	for _, commission in ipairs(commissions) do
+		if select(2, ns.Model.QuestReputation(context, commission.questID)) then
+			AddStops(commission.npcIDs)
+		end
+	end
+	for _, pickup in ipairs(ns.Questie.Pickups() or {}) do
+		if select(2, ns.Model.QuestReputation(context, pickup.questID)) then
+			AddStops(pickup.giverIDs)
+		end
+	end
+	if not any then
+		return false, "none"
 	end
 	if #stops == 0 then
 		return false, "unplaced"
