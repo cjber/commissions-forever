@@ -1,10 +1,10 @@
-Commissions Forever adds a Commissions page to the Professions window. It lists every repeatable turn-in, counts the materials in your bags, shows the reputation each hand-in gives and sends the stops to Shortest Path Forever as one route.
+Commissions Forever adds a Commissions page to the Professions window. A commission is a repeatable faction hand-in quest. The page lists every one, counts the materials in your bags, shows the reputation each hand-in gives and sends the stops to Shortest Path Forever as one route.
 
-QuestieDB, SkillUp Forever and Shortest Path Forever are optional. QuestieDB supplies quest finishers and their locations; without it the list still counts your materials.
+QuestieDB, SkillUp Forever and Shortest Path Forever are optional. QuestieDB supplies quest finishers and their locations; without it the list still counts your materials. SkillUp Forever adds recipe materials to what other addons can read from Commissions Forever.
 
 ![The Commissions page listing turn-in materials, the count in your bags and what each commission needs](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window.png)
 
-Active commissions come first, with the count in your bags beside what the quest still asks for.
+Rows are grouped by category, with the count in your bags beside what the quest still asks for. Commissions you have not picked up come last.
 
 ![The Commissions list narrowed by the search box to a single commission](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-search.png)
 
@@ -23,18 +23,18 @@ These images are generated previews of the Commissions UI.
 ## Features
 
 - **One list for turn-ins.** Argent Dawn writs, Cenarion Circle Logistics, Thorium Brotherhood, Timbermaw Hold and Morrowgrain research appear together.
-- **Pickups.** Repeatable commissions you have not picked up yet are listed with their quest giver as the stop, counting the materials already in your bags.
+- **Not picked up.** Repeatable commissions you have not picked up yet are listed with their quest giver as the stop, counting the materials already in your bags.
 - **Live counts.** Bag and quest log changes refresh the list, and active quests fill in the Need column.
 - **Reputation.** Each row shows the reputation a hand-in gives and how much is left to the next standing. A faction at Exalted leaves the list and the route.
 - **Search.** Narrow the list to one material, commission or faction.
 - **Turn-in route.** Open turn-in route sends the hand-in NPCs and the pickup quest givers to Shortest Path Forever.
 - **Hand-in totals.** Each repeat hand-in is counted from the day you install the addon, and other addons can read the total through its public API.
 
-Hand-in places, your active commissions and completion counts need QuestieDB. The page opens only once you know a profession, and it waits until combat ends. Nothing is backfilled from earlier play.
+Hand-in places, reputation rows, not-picked-up commissions, your active commissions and completion counts need QuestieDB. Cenarion Logistics assignments vary, so they come from your active quest log, not from a fixed list. The page opens only once you know a profession, and it waits until combat ends. Nothing is backfilled from earlier play.
 
 ## Usage
 
-Type `/commissions` to open the page in the Professions window, or press the Commissions tab on the window's side. Choose **Open turn-in route** to send the stops to Shortest Path Forever.
+Type `/commissions` or press the Commissions tab on the side of the Professions window. If Professions is closed, `/commissions` asks you to open it from your spellbook and shows the page once it opens. Choose **Open turn-in route** to send the stops to Shortest Path Forever.
 
 For a bug report, paste `/commissions report`.
 
