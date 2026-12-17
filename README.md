@@ -24,9 +24,9 @@ Commissions Forever adds a Commissions page to the Professions window. It lists 
 
 Hand-in places, your active commissions and completion counts need QuestieDB; without it the page still counts your materials. The page opens only once you know a profession, waits until combat ends, and `/commissions` cannot open the Professions window for you.
 
-<p align="center"><img src="https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window.png" width="640" alt="The Commissions page listing turn-in materials, the count in your bags and what each commission needs"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window.png" width="640" alt="The Commissions page listing each turn-in material with the count in your bags, what the quest needs, and the reputation the hand-in gives"></p>
 
-Active commissions come first, with the count in your bags beside what the quest still asks for.
+Active commissions come first: the count in your bags, what the quest still asks for, the reputation it gives and how far you are from the next standing.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-search.png" width="640" alt="The Commissions list narrowed by the search box to a single commission"></p>
 

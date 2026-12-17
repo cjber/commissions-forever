@@ -53,8 +53,9 @@ def row_atlas(canvas, ui, name, x, y, width, height):
 
 
 # A deterministic quest log for the render: eight live commission assignments with their QuestieDB objectives, and
-# the held materials that belong to no active assignment. The model and the client sort and format them, so the
-# screenshots follow Core/Model.lua and UI/Window.lua rather than a hand-written list.
+# the held materials that belong to no active assignment: 13 rows with the pickup below, filling the list. The
+# model and the client sort and format them, so the screenshots follow Core/Model.lua and UI/Window.lua rather than a
+# hand-written list.
 OBJECTIVES = """{
     { questID = 1001, questName = "Bandages for the Field", sourceItemID = 20806, itemID = 14529, required = 30 },
     { questID = 1002, questName = "Feathers for Nafien", itemID = 21377, required = 5 },
@@ -70,14 +71,14 @@ CATEGORIES = """{
     [1001] = "cenarionCircle", [1002] = "timbermawHold", [1003] = "timbermawHold", [1004] = "morrowgrain",
     [1005] = "morrowgrain", [1006] = "thoriumBrotherhood", [1007] = "thoriumBrotherhood", [1008] = "thoriumBrotherhood",
 }"""
-# The client's standing and QuestieDB's reward per quest for the reputation scene: every faction below Exalted, and
+# The client's standing and QuestieDB's reward per quest: every faction below Exalted, and
 # one Argent Dawn commission not yet picked up.
 REPUTATION = """{
     standings = {
-        [609] = { name = "Cenarion Circle", value = 6650, toNext = 2350, nextLabel = "Revered" },
+        [609] = { name = "Cenarion Circle", value = 6650, toNext = 2350, nextLabel = "Honored" },
         [576] = { name = "Timbermaw Hold", value = 3400, toNext = 5600, nextLabel = "Honored" },
-        [59] = { name = "Thorium Brotherhood", value = 12100, toNext = 8900, nextLabel = "Exalted" },
-        [69] = { name = "Darnassus", value = 21000, toNext = 0, nextLabel = "Exalted" },
+        [59] = { name = "Thorium Brotherhood", value = 12100, toNext = 8900, nextLabel = "Revered" },
+        [69] = { name = "Darnassus", value = 24500, toNext = 17500, nextLabel = "Exalted" },
         [529] = { name = "Argent Dawn", value = 4200, toNext = 4800, nextLabel = "Honored" },
     },
     factionIDs = {
@@ -99,15 +100,15 @@ REPUTATION = """{
 }"""
 BAGS = """{
     [14529] = 22, [21377] = 5, [21383] = 2, [11040] = 12, [11018] = 7, [11370] = 4,
-    [17012] = 6, [11382] = 1, [17010] = 2, [17011] = 1, [20741] = 1, [20742] = 1, [12844] = 3, [12840] = 14,
+    [17012] = 6, [11382] = 1, [17010] = 2, [17011] = 1, [20741] = 1, [20742] = 1, [12840] = 14,
 }"""
 
 
-def sample_rows(objectives=OBJECTIVES, reputation=False):
+def sample_rows(quests=True):
     """Use the same sorting, active-assignment merge and bag-only filtering as the client.
 
-    With reputation, the model also gets the client's standings, QuestieDB's rewards and a pickup, and each row carries
-    the two second lines UI/Window.lua's Describe writes from them.
+    With quests, the model gets the quest log, the client's standings, QuestieDB's rewards and a pickup, and each row
+    carries the two second lines UI/Window.lua's Describe writes from them. Without, it only has the bags.
     """
     result = subprocess.run(
         [
@@ -116,7 +117,7 @@ def sample_rows(objectives=OBJECTIVES, reputation=False):
             f"""local ns = {{}}
 assert(loadfile("Data/TurnIns.lua"))("CommissionsForever", ns)
 local bags = {BAGS}
-local objectives = {objectives}
+local objectives = {OBJECTIVES if quests else "{}"}
 local categories = {CATEGORIES}
 -- The scene is synthetic, so QuestieDB's answer per quest ID comes from CATEGORIES.
 ns.Questie = {{
@@ -125,13 +126,7 @@ ns.Questie = {{
     end,
 }}
 assert(loadfile("Core/Model.lua"))("CommissionsForever", ns)
-local reputation = {REPUTATION if reputation else "nil"}
-if reputation then
-    -- Held materials of no commission would push the pickup below the fold, so this scene carries none.
-    for _, itemID in ipairs({{ 17010, 17011, 20741, 20742, 12844 }}) do
-        bags[itemID] = nil
-    end
-end
+local reputation = {REPUTATION if quests else "nil"}
 local context = reputation and {{
     pickups = reputation.pickups,
     rewards = function(questID) return reputation.rewards[questID] or {{}} end,
@@ -176,9 +171,9 @@ end""",
     return rows
 
 
-def window(ui, *, query="", bag_only=False, route_reason=None, reputation=False):
+def window(ui, *, query="", bag_only=False, route_reason=None):
     # A route reason is pressed with no commission in the log, so only bag materials are listed.
-    rows = sample_rows("{}" if bag_only or route_reason else OBJECTIVES, reputation)
+    rows = sample_rows(quests=not (bag_only or route_reason))
     if query:
         needle = query.lower()
         rows = [row for row in rows if needle in ui.item(row["itemID"]).name.lower() or needle in row["source"].lower()]
@@ -289,7 +284,6 @@ def main():
     variants = {
         "window.png": window(ui),
         "window-search.png": window(ui, query="Favor"),
-        "window-reputation.png": window(ui, reputation=True),
         "window-bags.png": window(ui, bag_only=True),
         "window-route.png": window(
             ui, route_reason="No quest in your log is a commission. Accept one, then try again."
@@ -297,7 +291,7 @@ def main():
     }
     scene_layouts = {}
     for name, (canvas, layout) in variants.items():
-        wowmock.scene(ui, [(canvas, 0, 0)]).save(output / name)
+        wowmock.scene(ui, [(canvas, 0, 0)], margin=8).save(output / name)
         layout["canvas"] = {"width": canvas.width, "height": canvas.height, "scale": ui.scale}
         scene_layouts[name] = layout
         print(output / name)
