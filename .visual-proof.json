@@ -1,18 +1,11 @@
 {
-  "input_digest": "53a8ead02b1ccacce5944e523de565a1a86153d340d6867a5b2807dbbf209b39",
-  "runtime_sha256": "53a8ead02b1ccacce5944e523de565a1a86153d340d6867a5b2807dbbf209b39",
-  "candidate": "82ecbdb1e4f1d1dd7463a5595a1339d588fc5e4d4d8ae390ce4d8910fa1d4cf5",
-  "client_build": "1.60.1.70959 (Interface 16001)",
+  "input_digest": "31280c1a76bd845e5253123de3502067c20bb0d731559eb7eeef4336d78a6bda",
+  "runtime_sha256": "31280c1a76bd845e5253123de3502067c20bb0d731559eb7eeef4336d78a6bda",
+  "candidate": "fb28416a606f67395df42e7442667a41990dbce5bd8656aa218dc9906ae28936",
+  "client_build": "1.60.1.71427 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "39f23801c240a1beb1c2d9ea475ee7444e76a405",
+  "source_commit": "c771728642212302c017cd327556747774d516c5",
   "flows": [
-    {
-      "name": "compartment",
-      "steps": [
-        "sha256:d5cbf180999a691d003721ccbc3d8ad3dc4395853d4009068612a86d4bb1a8d9 commissions-forever.lua"
-      ],
-      "result": "pass"
-    },
     {
       "name": "window",
       "steps": [
@@ -23,12 +16,8 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/2264b7236c6133aba64873035d073d26/raw/7eaa51ef93a1636d6bdae12bad196f3a2d7c5ba6/1-compartment.png",
-      "sha256": "7bb4f8977b54c5f18f6efbc1cfebcc769d293e9a51372381955da8c33fa34924"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/2264b7236c6133aba64873035d073d26/raw/7eaa51ef93a1636d6bdae12bad196f3a2d7c5ba6/2-window.png",
-      "sha256": "e5c6d86dbf1e7563e9da0ef4fb927f4dc53196a3639c0961cb63764ab074dc94"
+      "url": "https://gist.githubusercontent.com/cjber/15d85fd0a1344630c56e5acf7fa299a3/raw/b456332cc489a5a578af1662156c99405a4ab367/1-window.png",
+      "sha256": "1748d5cb6145dbca2f9428e418864028266e4dff910bc76c9c91f515e1becb88"
     }
   ]
 }
