@@ -1067,3 +1067,176 @@ for _, gamepad in ipairs({ false, true }) do
 		sim:expectNoGamepadTaint(ADDON)
 	end)
 end
+
+-- QuestieDB with an active Thorium Brotherhood commission (123), one the player has not accepted that NPC 43 starts
+-- (124, asking for Fiery Core), a repeatable another race takes (125) and a briefing an item starts (126). Synthetic
+-- public-contract data, never the addon's own copy.
+local PICKUP_DB = [[
+	local QUESTS = {
+		[123] = { name = "Dark Iron Commission", givers = { 42 }, items = { { 11370, "Dark Iron Ore", 10 } } },
+		[124] = { name = "Fiery Commission", givers = { 43 }, items = { { 17010, "Fiery Core", 4 } } },
+		[125] = { name = "Horde Commission", givers = { 43 }, items = { { 17011, "Lava Core", 4 } }, races = 1 },
+		[126] = { name = "Briefing", givers = {}, items = { { 17011, "Lava Core", 4 } } },
+	}
+	local IDS = { 123, 124, 125, 126 }
+	local SPAWNS = { [42] = { "Hurley Blackbreath", { 50, 60 } }, [43] = { "Lokhtos Darkbargainer", { 20, 30 } } }
+	local KEYS = {
+		name = 1, startedBy = 2, finishedBy = 3, objectives = 4, specialFlags = 5, reputationReward = 6,
+		sourceItemId = 7, requiredLevel = 8, requiredRaces = 9, requiredMinRep = 10,
+	}
+	local library = {
+		Meta = {
+			QuestMeta = { questKeys = KEYS },
+			NpcMeta = { npcKeys = { name = 1, spawns = 2, zoneID = 3 } },
+		},
+		Enum = { factionIDs = { THORIUM_BROTHERHOOD = 59 }, raceMaskById = { [1] = 1, [2] = 2 } },
+		Support = { Get = function(name)
+			if name == "ZoneDB" then
+				return { private = {
+					areaIdToUiMapId = "return { [100] = 1428 }",
+					subZoneToParentZone = "return {}",
+				} }
+			end
+		end },
+		Quest = {
+			GetAllIds = function() return IDS end,
+			GetAll = function(id, fields)
+				local quest = QUESTS[id]
+				if not quest then
+					return nil
+				end
+				local values = {}
+				for index, field in ipairs(fields) do
+					if field == "name" then values[index] = quest.name
+					elseif field == "startedBy" then values[index] = { quest.givers, {}, {} }
+					elseif field == "finishedBy" then values[index] = { { 42 } }
+					elseif field == "objectives" then values[index] = { [3] = quest.items }
+					elseif field == "specialFlags" then values[index] = 1
+					elseif field == "reputationReward" then values[index] = { { 59, 75 } }
+					elseif field == "requiredLevel" then values[index] = 1
+					elseif field == "requiredRaces" then values[index] = quest.races
+					end
+				end
+				return values
+			end,
+		},
+		Npc = { GetAll = function(id)
+			local npc = SPAWNS[id]
+			if npc then
+				return { npc[1], { [100] = { npc[2] } }, 100 }
+			end
+		end },
+	}
+	GetLibQuestieDB = function() return library end
+]]
+
+-- The client's reputation data for Thorium Brotherhood (faction 59): Honored, 8500 short of Revered, or Exalted.
+local function thorium(sim, exalted)
+	sim.impl["C_Reputation.GetFactionDataByID"] = function(factionID)
+		if factionID == 59 then
+			return {
+				factionID = 59,
+				name = "Thorium Brotherhood",
+				reaction = exalted and 8 or 6,
+				currentReactionThreshold = 9000,
+				nextReactionThreshold = exalted and 42000 or 21000,
+				currentStanding = exalted and 42000 or 12500,
+			}
+		end
+	end
+end
+
+local function rowByName(sim, name)
+	for _, row in ipairs(shownRows(sim)) do
+		if row.name:GetText() == name then
+			return row
+		end
+	end
+end
+
+local function pickupWorld(sim, exalted)
+	world(sim)
+	sim:runAs("QuestieDB", PICKUP_DB)
+	sim:runAs(
+		"ShortestPathForever",
+		[[
+		ROUTES = {}
+		ShortestPathForever = { API = { NavigateRoute = function(owner, stops)
+			ROUTES[#ROUTES + 1] = { owner = owner, stops = stops }
+			return true
+		end } }
+	]]
+	)
+	thorium(sim, exalted)
+	sim.impl["C_QuestLog.GetNumQuestLogEntries"] = function()
+		return 1
+	end
+	sim.impl["C_QuestLog.GetInfo"] = function()
+		return { questID = 123, title = "Dark Iron Commission", isHeader = false }
+	end
+	sim.impl["C_QuestLog.IsOnQuest"] = function(questID)
+		return questID == 123
+	end
+	sim.impl["C_QuestLog.GetQuestObjectives"] = function()
+		return { { type = "item", text = "Dark Iron Ore: 12/10", numRequired = 10, finished = true } }
+	end
+	sim:login()
+	sim:advance(0.5) -- the walk of QuestieDB's quests runs a slice per frame
+	sim:openProfessions(164)
+	press(sim, commissionsTab(sim))
+	expectCommissionsPage(sim, "before the route")
+end
+
+scenario(
+	"each row shows the reputation a hand-in gives and a commission not yet picked up lists its giver",
+	function(sim)
+		pickupWorld(sim, false)
+		sim:expectNoErrors(ADDON)
+		local active = rowByName(sim, "Dark Iron Ore")
+		check(active, "the active commission's ore is not listed: " .. rows(sim))
+		check(
+			active.reputation:GetText() == "+75 Thorium Brotherhood",
+			"no reward on the active row: " .. tostring(active.reputation:GetText())
+		)
+		check(
+			active.detail:GetText() == "8500 to Revered",
+			"no distance to the next standing: " .. tostring(active.detail:GetText())
+		)
+		local pickup = rowByName(sim, "Fiery Core")
+		check(pickup, "the commission the player has not accepted has no row: " .. rows(sim))
+		check(pickup.source:GetText() == "Fiery Commission", "the pickup does not name its quest")
+		check(pickup.detail:GetText() == "Not picked up: Lokhtos Darkbargainer", "the pickup does not name its giver")
+		check(pickup.need:GetText() == "?", "a pickup invents a count: " .. tostring(pickup.need:GetText()))
+		check(pickup.count:GetText() == "2", "the pickup's Have does not follow the bags")
+		check(
+			not rowByName(sim, "Lava Core") or rowByName(sim, "Lava Core").source:GetText() ~= "Horde Commission",
+			"another race's commission is offered"
+		)
+		sim:hover(pickup)
+		check(sim.G.GameTooltip:IsShown(), "the pickup row has no tooltip")
+		sim:leave()
+		sim.world.items[17010].count = 6
+		sim.events.fire("BAG_UPDATE_DELAYED")
+		sim:advance(0.1)
+		check(rowByName(sim, "Fiery Core").count:GetText() == "6", "the pickup's Have did not follow a looted core")
+
+		sim:click(routeButton(sim))
+		sim:expectNoErrors(ADDON)
+		local stops = sim.G.ROUTES[1] and sim.G.ROUTES[1].stops or {}
+		check(#stops == 2, "the route does not hold the finisher and the giver: " .. #stops)
+		check(
+			stops[1].title == "Hurley Blackbreath" and stops[2].title == "Lokhtos Darkbargainer",
+			"the route's stops are not finisher then giver"
+		)
+	end
+)
+
+scenario("a faction at Exalted leaves the list and the route", function(sim)
+	pickupWorld(sim, true)
+	sim:expectNoErrors(ADDON)
+	check(not rowByName(sim, "Dark Iron Ore"), "an Exalted commission is still listed: " .. rows(sim))
+	check(not rowByName(sim, "Fiery Core"), "an Exalted pickup is still offered: " .. rows(sim))
+	sim:click(routeButton(sim))
+	check(sim.G.ROUTES[1] == nil, "an Exalted commission is still routed")
+	sim:expectNoErrors(ADDON)
+end)

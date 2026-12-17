@@ -12,8 +12,9 @@ local APIKit = assert(ForeverCore.APIKit)
 -- Public read-only answers and one navigation request for other addons (docs/api.md). `version` rises when a member
 -- breaks (2: Leaderboard removed) and `minor` with each addition (1: the first three members, 2: Stats and
 -- Leaderboard, 3: each read's not-ready reason, 4: the category classifier, the window's rows and the change
--- subscription); a caller checks a member before using it, because an older Commissions Forever may not have it yet.
-local API = { version = 2, minor = 0 }
+-- subscription; version 2 restarted at 0, then 1: a row's reputation and its pickup flag); a caller checks a member
+-- before using it, because an older Commissions Forever may not have it yet.
+local API = { version = 2, minor = 1 }
 
 -- A recipe's raw materials, from SkillUp Forever, the source of truth for a recipe's reagents. Nothing to answer
 -- ("none") when it is not installed, is too old to read recipes, or does not know the recipe.
@@ -88,6 +89,17 @@ end
 -- records. Ready is the first refresh: until then neither list exists.
 local turnIns = 0
 
+-- A row's reputation as one comparable string: what each hand-in gives and what is left to the next standing.
+---@param reputation table[]?
+---@return string
+local function RewardsKey(reputation)
+	local parts = {}
+	for index, entry in ipairs(reputation or {}) do
+		parts[index] = table.concat({ entry.factionID, entry.amount, tostring(entry.toNext) }, ":")
+	end
+	return table.concat(parts, " ")
+end
+
 -- One comparable key for the refresh's have-versus-need rows. Everything a caller reads there is in it, so an
 -- unchanged refresh stays quiet.
 ---@return string|false
@@ -103,6 +115,8 @@ local function MaterialsKey()
 			tostring(row.count),
 			tostring(row.need),
 			tostring(row.questID),
+			tostring(row.pickup == true),
+			RewardsKey(row.reputation),
 		}, "\1")
 	end
 	return table.concat(parts, "\2")

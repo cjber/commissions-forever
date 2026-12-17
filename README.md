@@ -1,33 +1,71 @@
-<p align="center"><img src="media/icon-400.png" width="96" height="96" alt="Commissions Forever icon"></p>
+<p align="center"><img src="media/icon-400.png" width="96" alt=""></p>
 
 <h1 align="center">Commissions Forever</h1>
 
-Track materials for repeatable WoW: Forever turn-ins. Open its Professions page with `/commissions`.
+<p align="center">
+Repeatable faction turn-ins, the materials in your bags and the next NPC to visit, in WoW: Forever's Professions window.<br>
+<a href="https://github.com/cjber/commissions-forever/actions/workflows/ci.yml"><img src="https://github.com/cjber/commissions-forever/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/cjber/commissions-forever/releases/latest"><img src="https://img.shields.io/github/v/release/cjber/commissions-forever" alt="Latest release"></a>
+<a href="https://www.curseforge.com/wow/addons/commissions-forever"><img src="https://img.shields.io/curseforge/dt/1794367?label=CurseForge%20downloads" alt="CurseForge downloads"></a>
+<br><br><a href="https://github.com/sponsors/cjber"><img src="docs/github-sponsors-button.png" alt="Sponsor me on GitHub"></a> <a href="https://ko-fi.com/cjber"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
+</p>
 
-[![Tests](https://github.com/cjber/commissions-forever/actions/workflows/test.yml/badge.svg)](https://github.com/cjber/commissions-forever/actions/workflows/test.yml) [![CurseForge downloads](https://img.shields.io/curseforge/dt/1794367?label=CurseForge%20downloads)](https://www.curseforge.com/wow/addons/commissions-forever)
-
-<a href="https://github.com/sponsors/cjber"><img src="docs/github-sponsors-button.png" alt="Sponsor me on GitHub"></a>
-
-Free, open source, and nothing is locked behind it.
-
-<a href="https://ko-fi.com/cjber"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
-
-## Known limitations
-
-- Hand-in places, your active turn-ins and completion counts all need QuestieDB. Without it the window asks you to install it.
-- A turn-in you have not picked up yet shows no row, because the quest log is the only place the game gives its item counts.
-- The Commissions page lives in the Professions window. It opens only once you know a profession, waits until combat ends, and `/commissions` cannot open the Professions window for you.
+Commissions Forever adds a Commissions page to the Professions window. It lists every repeatable turn-in, counts the materials in your bags, shows the reputation each hand-in gives and sends the stops to Shortest Path Forever as one route.
 
 ## Features
 
-- **Repeatable turn-ins.** One list covers Argent Dawn writs, Cenarion Circle Logistics, Thorium Brotherhood, Timbermaw Hold, and Morrowgrain research.
-- **Live assignment objectives.** QuestieDB adds item objectives and finishers from active commission quests; the quest log supplies the required count.
-- **Bag counts.** Item totals refresh after your bags or quest log change.
-- **Observed turn-in totals.** Supported hand-ins are counted from the moment you install the addon, and other addons can read the total through its public API.
-- **Travel guidance.** If Shortest Path Forever is installed, send the remaining commission finishers as one route.
+- **Repeatable turn-ins.** Argent Dawn writs, Cenarion Circle Logistics, Thorium Brotherhood, Timbermaw Hold and Morrowgrain research share one list.
+- **Pickups.** Repeatable commissions you have not picked up yet are listed with their quest giver as the stop, counting the materials already in your bags.
+- **Bag counts.** The Have column follows your bags and quest log as they change, and the Need column fills in from your active quests.
+- **Reputation.** Each row shows the reputation a hand-in gives and how much is left to the next standing. A faction at Exalted leaves the list and the route.
+- **Search.** Type in the search box to narrow the list to one material, commission or faction.
+- **Turn-in route.** **Open turn-in route** sends your hand-in NPCs and the pickup quest givers to Shortest Path Forever.
+- **Hand-in totals.** Each repeat hand-in is counted from the day you install the addon, and other addons can read the total through `CommissionsForever.API` ([docs/api.md](docs/api.md)).
 
-<p><img src="docs/screenshots/window.png" alt="Commissions Forever lists turn-in materials and bag counts"></p>
-The list groups your held materials and offers a route to active commission turn-ins.
+Hand-in places, your active commissions and completion counts need QuestieDB; without it the page still counts your materials. The page opens only once you know a profession, waits until combat ends, and `/commissions` cannot open the Professions window for you.
+
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window.png" width="640" alt="The Commissions page listing turn-in materials, the count in your bags and what each commission needs"></p>
+
+Active commissions come first, with the count in your bags beside what the quest still asks for.
+
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-search.png" width="640" alt="The Commissions list narrowed by the search box to a single commission"></p>
+
+The search box narrows the list to one material, commission or faction.
+
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-route.png" width="640" alt="The Commissions page with the turn-in route ready to open"></p>
+
+Open turn-in route sends the stops to Shortest Path Forever.
+
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-bags.png" width="640" alt="The Commissions page counting bag materials without QuestieDB"></p>
+
+Without QuestieDB the page still counts the materials in your bags.
+
+These images are generated previews of the Commissions UI.
+
+## Install
+
+Install it from [CurseForge](https://www.curseforge.com/wow/addons/commissions-forever), or take the zip from [Releases](https://github.com/cjber/commissions-forever/releases) and extract it into the client's `Interface/AddOns/` folder (`_forever_` on the live client). QuestieDB, SkillUp Forever and Shortest Path Forever are optional.
+
+## Usage
+
+Type `/commissions` to open the page in the Professions window, or press the Commissions tab on the window's side. Choose **Open turn-in route** to send the stops to Shortest Path Forever. When no route starts, the page says why beside the button.
+
+| Command | What it does |
+|---|---|
+| `/commissions` | Open the Commissions page |
+| `/commissions report` | Show a report to copy into a bug report |
+
+A commission counts whatever its objectives, kills and briefings included.
+
+## How the numbers work
+
+Turn-in materials are listed by item ID. Quest requirements and NPC locations come from your quest log and QuestieDB at runtime, so a task's materials are never guessed from its name.
+
+Completions are recorded from real hand-ins, starting when this version is installed; nothing is backfilled from earlier play. Bag changes, quest titles and route clicks never count. QuestieDB must identify a repeatable commission with a finisher, matching materials or starter item, and the expected reputation reward. One-time tasks and Forever commerce work orders are not counted. See [completion records](docs/completions.md) for scope and client checks.
+
+## Works alongside
+
+QuestieDB provides quest and NPC data. SkillUp Forever can expand recipe inputs into raw materials. Shortest Path Forever travels between the stops. Each is optional.
 
 <!-- forever-family:start -->
 
@@ -52,35 +90,15 @@ For help, ideas and each day's release notes, join [cjber's Workshop on Discord]
 
 <!-- forever-family:end -->
 
-## Install
-
-Install Commissions Forever from its GitHub release. QuestieDB, SkillUp Forever and Shortest Path Forever are optional.
-
-## Usage
-
-Use `/commissions` to open its page in the Professions window. Choose **Open turn-in route** to send the active commission stops to Shortest Path Forever.
-
-The route needs QuestieDB, to know which quests in your log are commissions and where they are handed in, and Shortest Path Forever, to travel there. A commission counts whatever its objectives, kills and briefings included. When no route starts, the page says why beside the button.
-
-## Data
-
-Turn-in materials are listed by item ID. Active quest requirements and NPC locations come from the current quest log and QuestieDB at runtime. Variable logistics assignments and writs are not guessed from their names.
-
-Other addons can read this addon through `CommissionsForever.API`: [docs/api.md](docs/api.md) lists its functions, the rows they return, the not-ready reasons and the minor history.
-
-Completions are recorded from `QUEST_TURNED_IN`, beginning when this version is installed. QuestieDB must identify a repeatable commission with a finisher, matching materials or starter item, and the expected reputation reward. Bag changes, quest titles and route clicks never count. Each actual repeat hand-in counts again. One-time tasks, Forever commerce work orders (QuestieDB marks none of them repeatable), and missing classification fields are unsupported. Nothing is backfilled from earlier play. See [completion records](docs/completions.md) for scope and client checks.
-
-## Works alongside
-
-QuestieDB provides quest and NPC data. SkillUp Forever can expand recipe inputs into raw materials. Shortest Path Forever handles travel between active quest finishers. Each addon remains optional.
-
 ## Development
 
-Run `stylua --check .`, `luacheck .`, and every `tests/*_spec.lua` with LuaJIT. Render the UI with `python3 tools/screenshots.py` and run `python3 tools/visual_audit.py` before changing a screenshot.
+Run `tools/gate.sh` for the lint and the specs, and `python3 tools/screenshots.py` to render the UI scenes. Set `FOREVER_CORE` to a ForeverCore checkout at the ref in `tools/forever-core.txt` when it is not at `../forever-core`.
+
+**Translating:** German, French, Spanish, Brazilian Portuguese, Russian, Korean and Chinese, machine translated; corrections welcome through the [translation form](https://github.com/cjber/commissions-forever/issues/new?template=translation.yml).
 
 ## Credits
 
-Thanks to Blizzard for the client APIs, and to the QuestieDB, SkillUp Forever and Shortest Path Forever projects for optional public integrations. [THIRD_PARTY.md](THIRD_PARTY.md) lists every input and the full credits.
+Quest and NPC data come from [QuestieDB](https://www.curseforge.com/wow/addons/questie), recipe materials from [SkillUp Forever](https://www.curseforge.com/wow/addons/skillup-forever) and routes from [Shortest Path Forever](https://www.curseforge.com/wow/addons/shortest-path-forever), all read at runtime with nothing copied. The ideas of listing the Argent Dawn turn-ins, showing reputation per hand-in and dropping an Exalted faction came from [Argent Dawn Grinder](https://www.curseforge.com/wow/addons/project-2750), [Muffin Factionizer](https://www.curseforge.com/wow/addons/muffinfactionizer) and [Exalted](https://www.curseforge.com/wow/addons/exalted); no code was copied from any of them. [THIRD_PARTY.md](THIRD_PARTY.md) lists every input.
 
 <!-- forever-credits:start -->
 
@@ -91,5 +109,3 @@ Thanks to everyone who reports a bug or asks for a feature.
 ## Licence
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).
-
-The addon is free and stays GPL-3.0. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber); nothing is locked behind it and there is no paid version.

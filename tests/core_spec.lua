@@ -12,6 +12,7 @@ _G.CreateFrame = function()
 end
 local sent
 local ns = {
+	TurnIns = {},
 	L = setmetatable({}, {
 		__index = function(_, key)
 			return key
@@ -35,6 +36,16 @@ local ns = {
 		NPC = function(npcID)
 			return { name = "NPC " .. npcID, map = 1, x = 0.5, y = 0.5 }
 		end,
+		Pickups = function()
+			return {}
+		end,
+		Rewards = function()
+			return {}
+		end,
+		FactionID = function() end,
+	},
+	Reputation = {
+		Standing = function() end,
 	},
 	ShortestPath = {
 		Navigate = function(_, stops)
@@ -63,6 +74,7 @@ _G.ForeverCore = {
 	end,
 }
 assert(loadfile("Core/Report.lua"))("CommissionsForever", ns)
+assert(loadfile("Core/Model.lua"))("CommissionsForever", ns)
 assert(loadfile("Core/Core.lua"))("CommissionsForever", ns)
 local identity = Toc.get("CommissionsForever", "X-Forever-Icon")
 assert(identity and identity ~= "", "the TOC declares the addon's identity icon")
@@ -124,6 +136,35 @@ installed = true
 accepts = false
 Refused({ { questID = 7, npcIDs = { 7 } } }, "declined", "Shortest Path Forever declined")
 accepts = true
+
+-- The route also visits the givers of the commissions not yet picked up, and skips a commission whose every rewarded
+-- faction is Exalted (cjber/commissions-forever#339, #340).
+local pickups, rewards, standings = nil, {}, {}
+ns.Questie.Pickups = function()
+	return pickups
+end
+ns.Questie.Rewards = function(questID)
+	return rewards[questID] or {}
+end
+ns.Reputation.Standing = function(factionID)
+	return standings[factionID]
+end
+pickups = { { questID = 20, giverIDs = { 21 } } }
+assert(
+	Route({ { questID = 7, npcIDs = { 7 } } }) and #sent == 2 and sent[2].title == "NPC 21",
+	"a pickup's giver is a stop"
+)
+assert(Route({}) and #sent == 1 and sent[1].title == "NPC 21", "a pickup alone is a route")
+rewards[7], rewards[20] = { { factionID = 1, amount = 10 } }, { { factionID = 1, amount = 10 } }
+standings[1] = { exalted = true }
+Refused({ { questID = 7, npcIDs = { 7 } } }, "exalted", "every commission in the log is for an Exalted faction")
+Refused({}, "none", "an Exalted pickup alone is no route")
+pickups = nil
+Refused({}, "scanning", "nothing to route while the pickup walk runs says so")
+pickups = { { questID = 20, giverIDs = { 21 } } }
+standings[1] = { exalted = false }
+assert(Route({ { questID = 7, npcIDs = { 7 } } }) and #sent == 2, "a faction below Exalted keeps both")
+pickups, rewards, standings = nil, {}, {}
 
 -- Every refresh tells the API's hub that the rows may have changed; the hub compares them itself.
 local announced

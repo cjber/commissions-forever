@@ -1,6 +1,6 @@
 ---@meta
 
--- CommissionsForever.API, version 2, minor 0: the contract other addons read (docs/api.md). Core/API.lua implements
+-- CommissionsForever.API, version 2, minor 1: the contract other addons read (docs/api.md). Core/API.lua implements
 -- it, and these declarations never load in the client.
 
 -- ForeverCore.APIKit's not-ready reasons. "loading" asks again later, "disabled" is the player's choice and "none"
@@ -17,12 +17,20 @@
 ---@field itemID integer
 ---@field count number
 
+---@class CommissionsAPIReward
+---@field factionID integer the client's faction ID
+---@field amount integer reputation a hand-in gives, from QuestieDB
+---@field name? string the client's faction name
+---@field toNext? integer reputation left to the faction's next standing
+
 ---@class CommissionsAPIMaterialsRow
 ---@field category string the turn-in's category name, or for an active quest row the quest's own category
 ---@field itemID integer
 ---@field have integer how many the bags hold
 ---@field need? integer the quest log's required count, absent until the client has the item cached
----@field questID? integer the active quest that asks for the item
+---@field questID? integer the quest that asks for the item, active or a pickup
+---@field pickup? boolean true for a commission not yet in the quest log; `need` is then absent
+---@field reputation? CommissionsAPIReward[] what a hand-in gives, factions below Exalted only
 
 ---@class CommissionsAPIObjective
 ---@field questID integer
@@ -42,7 +50,7 @@
 
 ---@class CommissionsPublicAPI
 ---@field version 2
----@field minor 0
+---@field minor 1
 ---@field RequiredMaterials fun(recipeID: integer, crafts?: integer): CommissionsAPIMaterial[]?, CommissionsAPIReason?
 ---@field CommissionCategory fun(questID: integer): string?, CommissionsAPIReason|"invalid"?
 ---@field ActiveObjectives fun(): CommissionsAPIObjective[]?, CommissionsAPIReason?

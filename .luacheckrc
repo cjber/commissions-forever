@@ -1,6 +1,18 @@
 std = "lua51"
 max_line_length = 120
-exclude_files = { "forever-core/**", "tools/.cache/**", "tools/forever_tools/**", ".release/**", ".types/**", "types/**", ".claude/**", ".agents/**", ".bugpatrol/runs/**", ".speedpatrol/runs/**", ".sloppatrol/runs/**" }
+exclude_files = {
+	"forever-core/**",
+	"tools/.cache/**",
+	"tools/forever_tools/**",
+	".release/**",
+	".types/**",
+	"types/**",
+	".claude/**",
+	".agents/**",
+	".bugpatrol/runs/**",
+	".speedpatrol/runs/**",
+	".sloppatrol/runs/**",
+}
 ignore = { "212/_.*" } -- unused args prefixed with _
 
 globals = {
@@ -18,6 +30,8 @@ read_globals = {
 	"C_Item",
 	"C_Map",
 	"C_QuestLog",
+	"C_Reputation",
+	"C_SkillInfo",
 	"C_Spell",
 	"C_SpellBook",
 	"C_Texture",
@@ -80,6 +94,7 @@ read_globals = {
 	"TomTom",
 	"UIErrorsFrame",
 	"UIParent",
+	"UnitClass",
 	"UnitFactionGroup",
 	"UnitGUID",
 	"UnitLevel",

@@ -25,6 +25,8 @@ local ROUTE_REASONS = {
 	questie = L["Install QuestieDB to find where your commissions are handed in."],
 	unclassified = L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB."],
 	none = L["No quest in your log is a commission. Accept one, then try again."],
+	exalted = L["Every commission in your log is for a faction you have at Exalted."],
+	scanning = L["QuestieDB's quests are still being read. Try again in a moment."],
 	unplaced = L["QuestieDB does not know where your commissions are handed in."],
 	shortestPath = L["Install Shortest Path Forever to get a turn-in route."],
 	declined = L["Shortest Path Forever could not start the route."],
@@ -126,19 +128,81 @@ local function Row(index)
 		row.icon:SetPoint("LEFT", 4, 0)
 		row.name = Text(row, "GameFontHighlight", 36, -8, 218)
 		row.source = Text(row, "GameFontHighlightSmall", 260, -9, 170)
+		-- The second line of the material and turn-in cells: where a pickup starts, and what the hand-in gives.
+		row.detail = Text(row, "GameFontDisableSmall", 36, -18, 218)
+		row.reputation = Text(row, "GameFontDisableSmall", 260, -18, 170)
 		row.count = Text(row, "GameFontHighlight", 440, -8, 64)
 		row.need = Text(row, "GameFontHighlight", 510, -8, 64)
 		row:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetItemByID(self.itemID)
+			for _, line in ipairs(self.notes) do
+				GameTooltip:AddLine(line, 1, 0.82, 0, true)
+			end
 			GameTooltip:Show()
 		end)
 		row:SetScript("OnLeave", function()
 			GameTooltip:Hide()
 		end)
+		row.notes = {}
 		Window.rows[index] = row
 	end
 	return row
+end
+
+-- What a hand-in gives, as "+75 Argent Dawn": the client's faction name, or the bare amount when it has none.
+---@param reputation table[]
+---@return string
+local function RewardText(reputation)
+	local parts = {}
+	for _, entry in ipairs(reputation) do
+		parts[#parts + 1] = entry.name and L["+%d %s"]:format(entry.amount, entry.name)
+			or L["+%d reputation"]:format(entry.amount)
+	end
+	return table.concat(parts, ", ")
+end
+
+-- The name of the first NPC that gives a commission and QuestieDB knows.
+---@param giverIDs integer[]
+---@return string?
+local function GiverName(giverIDs)
+	for _, npcID in ipairs(giverIDs) do
+		local npc = ns.Questie.NPC(npcID)
+		if npc then
+			return npc.name
+		end
+	end
+	return nil
+end
+
+-- A row's second lines and its tooltip notes, which say what the numbers are and why they are there.
+---@param item table
+---@return string detail the material cell's second line
+---@return string reward the turn-in cell's second line
+---@return string[] notes
+local function Describe(item)
+	local detail, reward, notes = "", "", {}
+	local giver = item.pickup and GiverName(item.giverIDs)
+	if item.pickup then
+		detail = giver and L["Not picked up: %s"]:format(giver) or L["Not picked up yet"]
+		notes[#notes + 1] = giver and L["Not picked up yet. Get it from %s."]:format(giver)
+			or L["Not picked up yet. QuestieDB does not know who gives it."]
+		notes[#notes + 1] = L["Need shows once the quest is in your log, because only the log says how many it asks."]
+	end
+	if item.reputation and #item.reputation > 0 then
+		reward = RewardText(item.reputation)
+		notes[#notes + 1] = L["Handing this in gives %s."]:format(reward)
+		for _, entry in ipairs(item.reputation) do
+			if entry.nextLabel and entry.toNext > 0 then
+				local left = L["%d to %s"]:format(entry.toNext, entry.nextLabel)
+				-- A pickup row's second line names its giver, so the distance to the next standing stays in the tooltip.
+				detail = detail == "" and left or detail
+				notes[#notes + 1] = L["%d more reputation reaches %s."]:format(entry.toNext, entry.nextLabel)
+			end
+		end
+		notes[#notes + 1] = L["Hand-ins to a faction you have at Exalted give nothing, so they are left out."]
+	end
+	return detail, reward, notes
 end
 
 -- This character's recorded turn-ins; Stats calls it on each recorded hand-in so an open page stays current.
@@ -172,10 +236,18 @@ function Window.Refresh()
 			row.itemID = item.itemID
 			-- art-ok: an item icon is square, and the icon region is a square 24 by 24.
 			row.icon:SetTexture(C_Item.GetItemIconByID(item.itemID))
+			local detail, reward, notes = Describe(item)
+			-- A second line makes the row two small lines; a row with none keeps its single centred line.
+			local top = (detail ~= "" or reward ~= "") and 3 or 8
+			row.name:SetPoint("TOPLEFT", 36, -top)
+			row.source:SetPoint("TOPLEFT", 260, -top - 1)
 			row.name:SetText(name)
 			row.source:SetText(source)
+			row.detail:SetText(detail)
+			row.reputation:SetText(reward)
+			row.notes = notes
 			row.count:SetText(item.count)
-			row.need:SetText(item.need and tostring(item.need) or "-")
+			row.need:SetText(item.need and tostring(item.need) or item.pickup and "?" or "-")
 			row:Show()
 		end
 	end

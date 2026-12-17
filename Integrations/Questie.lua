@@ -69,6 +69,15 @@ local quests = {}
 ---@type table<integer, string|false>
 local categories = {}
 
+-- The reputation each quest gives, kept per quest ID like its row: positive rewards only.
+---@type table<integer, {factionID: integer, amount: integer}[]>
+local rewards = {}
+
+-- The finished walk's commissions, kept for the session: the library is fitted once, so one walk answers for it.
+---@type CommissionsPickup[]?
+local pickups
+local scanning = false
+
 -- Each NPC's name and place, kept per NPC ID for the session like the quest rows: a route re-asks for the same
 -- finishers, and an NPC does not move while the library stays installed. false is an NPC QuestieDB does not have.
 ---@type table<integer, {name: string, map: integer?, x: number?, y: number?}|false>
@@ -346,14 +355,14 @@ local function Contains(values, wanted)
 	return false
 end
 
-local function PositiveReputation(db, category, rewards)
+local function PositiveReputation(db, category, rewardPairs)
 	local factions = db.Enum and db.Enum.factionIDs
-	if type(factions) ~= "table" or type(rewards) ~= "table" then
+	if type(factions) ~= "table" or type(rewardPairs) ~= "table" then
 		return false
 	end
 	for _, name in ipairs(category.reputationFactions or {}) do
 		local factionID = factions[name]
-		for _, reward in ipairs(rewards) do
+		for _, reward in ipairs(rewardPairs) do
 			if
 				type(reward) == "table"
 				and factionID
@@ -436,6 +445,387 @@ local function Classify(questID)
 		end
 	end
 	return matched or false
+end
+
+---@param pairs_ table?
+---@return {factionID: integer, amount: integer}[]
+local function PositiveRewards(pairs_)
+	local list = {}
+	for _, reward in ipairs(type(pairs_) == "table" and pairs_ or {}) do
+		if
+			type(reward) == "table"
+			and type(reward[1]) == "number"
+			and type(reward[2]) == "number"
+			and reward[2] > 0
+		then
+			list[#list + 1] = { factionID = reward[1], amount = reward[2] }
+		end
+	end
+	return list
+end
+
+-- The reputation a quest gives, read from QuestieDB's reputationReward (raw reputation points, as the client counts
+-- them). Callers treat the list as read-only. An unreadable quest has none and is asked again.
+---@param questID integer
+---@return {factionID: integer, amount: integer}[]
+function Questie.Rewards(questID)
+	local list = rewards[questID]
+	if list then
+		return list
+	end
+	local db = Library()
+	local fields = db and Fields(db, "Quest", { "reputationReward" })
+	if not (db and fields) then
+		return {}
+	end
+	local ok, values = pcall(db.Quest.GetAll, questID, fields)
+	if not ok then
+		return {}
+	end
+	list = PositiveRewards(type(values) == "table" and values[1] or nil)
+	rewards[questID] = list
+	return list
+end
+
+-- QuestieDB's faction ID for a name in Data/TurnIns.lua's reputationFactions.
+---@param name string
+---@return integer?
+function Questie.FactionID(name)
+	local db = Library()
+	local factions = db and db.Enum and db.Enum.factionIDs
+	local id = type(factions) == "table" and factions[name]
+	return type(id) == "number" and id or nil
+end
+
+-- A repeatable commission QuestieDB says an NPC starts, found by Questie.Pickups, once per session.
+---@class CommissionsPickup
+---@field questID integer
+---@field name string
+---@field category string
+---@field giverIDs integer[] the NPCs that start it
+---@field itemIDs integer[] its item objectives, in QuestieDB's order
+---@field requiredLevel integer
+---@field requiredRaces integer race mask, 0 for any
+---@field minRep {factionID: integer, value: integer}? the standing it needs at least
+---@field maxRep {factionID: integer, value: integer}? the standing at which it is no longer offered
+---@field requiredClasses integer class mask, 0 for any
+---@field requiredMaxLevel integer level above which it is no longer offered, 0 for none
+---@field skill {skillID: integer, rank: integer}? the profession and rank it needs
+---@field preSingle integer[] quests of which one must be completed
+---@field preGroup integer[] quests that must all be completed
+---@field exclusive integer[] quests that, completed or in the log, rule it out
+
+-- Each quest ID is read for three small fields until the scan has seen them all. A slice stops at this many
+-- milliseconds, inside WFA-13's frame budget, and the next one runs on the following frame.
+local SLICE_MS = 2
+
+-- Gates a contract may not carry: each is read when QuestieDB lists it and skipped when it does not.
+local OPTIONAL_GATES = {
+	"requiredMaxRep",
+	"requiredClasses",
+	"requiredSkill",
+	"requiredMaxLevel",
+	"preQuestSingle",
+	"preQuestGroup",
+	"exclusiveTo",
+}
+
+---@param value any
+---@return {factionID: integer, value: integer}?
+local function RepGate(value)
+	if type(value) == "table" and type(value[1]) == "number" and type(value[2]) == "number" then
+		return { factionID = value[1], value = value[2] }
+	end
+	return nil
+end
+
+---@param value any
+---@return integer[]
+local function IDList(value)
+	local list = {}
+	for _, id in ipairs(type(value) == "table" and value or {}) do
+		if type(id) == "number" and id > 0 then
+			list[#list + 1] = id
+		end
+	end
+	return list
+end
+
+---@param db table
+---@param questID integer
+---@param category string
+---@return CommissionsPickup?
+local function ReadPickup(db, questID, category)
+	local fields = Fields(db, "Quest", {
+		"name",
+		"startedBy",
+		"objectives",
+		"requiredLevel",
+		"requiredRaces",
+		"requiredMinRep",
+	})
+	if not fields then
+		return nil
+	end
+	fields = { unpack(fields) }
+	for _, gate in ipairs(OPTIONAL_GATES) do
+		if Fields(db, "Quest", { gate }) then
+			fields[#fields + 1] = gate
+		end
+	end
+	local ok, values = pcall(db.Quest.GetAll, questID, fields)
+	if not (ok and type(values) == "table" and type(values[1]) == "string") then
+		return nil
+	end
+	local byName = {}
+	for index, field in ipairs(fields) do
+		byName[field] = values[index]
+	end
+	local givers = {}
+	for _, npcID in ipairs(type(values[2]) == "table" and type(values[2][1]) == "table" and values[2][1] or {}) do
+		givers[#givers + 1] = npcID
+	end
+	local itemIDs = {}
+	for _, objective in ipairs(type(values[3]) == "table" and type(values[3][3]) == "table" and values[3][3] or {}) do
+		local itemID = type(objective) == "table" and tonumber(objective[1])
+		if itemID then
+			itemIDs[#itemIDs + 1] = itemID
+		end
+	end
+	local skill = byName.requiredSkill
+	return {
+		questID = questID,
+		name = values[1],
+		category = category,
+		giverIDs = givers,
+		itemIDs = itemIDs,
+		requiredLevel = tonumber(values[4]) or 0,
+		requiredRaces = tonumber(values[5]) or 0,
+		minRep = RepGate(values[6]),
+		maxRep = RepGate(byName.requiredMaxRep),
+		requiredClasses = tonumber(byName.requiredClasses) or 0,
+		requiredMaxLevel = tonumber(byName.requiredMaxLevel) or 0,
+		skill = type(skill) == "table" and type(skill[1]) == "number" and type(skill[2]) == "number" and {
+			skillID = skill[1],
+			rank = skill[2],
+		} or nil,
+		preSingle = IDList(byName.preQuestSingle),
+		preGroup = IDList(byName.preQuestGroup),
+		exclusive = IDList(byName.exclusiveTo),
+	}
+end
+
+-- Walks QuestieDB's quest IDs a slice per frame. A quest is a candidate when it is repeatable (special flag 1), an NPC
+-- starts it and it rewards reputation to a faction in Data/TurnIns.lua; the classifier then has the last word, so a
+-- title never picks one. Item-started briefings have no giver to walk to and are not pickups.
+---@param db table
+---@param ids integer[]
+---@param fields string[]
+---@param wanted table<integer, true>
+---@param index integer
+---@param found CommissionsPickup[]
+---@param onReady fun()? runs when a later slice finishes the walk; a first-slice walk is returned instead
+---@param later boolean? true for a slice a timer runs
+local function ScanSlice(db, ids, fields, wanted, index, found, onReady, later)
+	local function Walk()
+		local started = debugprofilestop()
+		while index <= #ids and debugprofilestop() - started < SLICE_MS do
+			local questID = ids[index]
+			index = index + 1
+			local ok, values = pcall(db.Quest.GetAll, questID, fields)
+			if
+				ok
+				and type(values) == "table"
+				and type(values[1]) == "number"
+				and values[1] >= 0
+				and values[1] % 2 == 1
+			then
+				local givers = type(values[2]) == "table" and values[2][1]
+				local rewarded = false
+				for _, reward in ipairs(PositiveRewards(values[3])) do
+					rewarded = rewarded or wanted[reward.factionID] == true
+				end
+				if type(givers) == "table" and #givers > 0 and rewarded then
+					local category = Questie.Category(questID)
+					local pickup = category and ReadPickup(db, questID, category)
+					if pickup then
+						found[#found + 1] = pickup
+					end
+				end
+			end
+		end
+	end
+	-- A failed slice settles what was found so far, so the walk never stays "running" for the session; the error goes
+	-- to the addon's journal.
+	local ok = ns.core.SafeCall("pickup scan", Walk)
+	if ok and index <= #ids then
+		C_Timer.After(0, function()
+			ScanSlice(db, ids, fields, wanted, index, found, onReady, true)
+		end)
+		return
+	end
+	pickups, scanning = found, false
+	if later and onReady then
+		onReady()
+	end
+end
+
+-- Every repeatable commission an NPC starts, or nil while the walk of this library's quests is still running
+-- (`onReady` runs once it finishes). One walk per session, never one per refresh.
+---@param onReady fun()?
+---@return CommissionsPickup[]?
+local function AllPickups(onReady)
+	local db = Library()
+	if not db then
+		return nil
+	end
+	if pickups then
+		return pickups
+	end
+	if not scanning then
+		scanning = true
+		local fields = Fields(db, "Quest", { "specialFlags", "startedBy", "reputationReward" })
+		local getIds = db.Quest.GetAllIds
+		local ids = fields and type(getIds) == "function" and getIds()
+		local wanted = {}
+		for _, category in ipairs(ns.TurnIns) do
+			for _, name in ipairs(category.reputationFactions or {}) do
+				local factionID = Questie.FactionID(name)
+				if factionID then
+					wanted[factionID] = true
+				end
+			end
+		end
+		if not (fields and type(ids) == "table") then
+			-- A library with no ID list cannot be walked: no pickups, settled for the session.
+			pickups, scanning = {}, false
+			return pickups
+		end
+		ScanSlice(db, ids, fields, wanted, 1, {}, onReady)
+	end
+	return pickups
+end
+
+-- The player's race bit in QuestieDB's requiredRaces masks, nil when it cannot tell.
+---@param db table
+---@return integer?
+local function RaceMask(db)
+	local raceID = select(3, UnitRace("player"))
+	local masks = db.Enum and db.Enum.raceMaskById
+	return type(masks) == "table" and masks[raceID] or nil
+end
+
+-- The player's rank in a skill line, read from the client's skill lines; 0 for a profession the character does not
+-- have. nil when the client cannot say: no skill API, or a collapsed header that hides the lines under it.
+---@param skillID integer
+---@return integer?
+local function SkillRank(skillID)
+	local info = C_SkillInfo
+	if not (info and info.GetNumSkillLines and info.GetSkillLineInfo) then
+		return nil
+	end
+	for index = 1, info.GetNumSkillLines() or 0 do
+		local line = info.GetSkillLineInfo(index)
+		if type(line) ~= "table" or (line.isHeader and line.isCollapsed) then
+			return nil
+		end
+		if not line.isHeader and line.skillID == skillID then
+			return line.rank
+		end
+	end
+	return 0
+end
+
+-- Whether the client has the quest flagged completed; nil when it cannot say.
+---@param questID integer
+---@return boolean?
+local function Completed(questID)
+	local flagged = C_QuestLog.IsQuestFlaggedCompleted
+	if type(flagged) ~= "function" then
+		return nil
+	end
+	return flagged(questID) == true
+end
+
+-- Whether the player's own state rules a pickup out. Every gate the client cannot answer lets the quest stay.
+---@param pickup CommissionsPickup
+---@param player {level: integer, race: integer?, class: integer?}
+---@return boolean
+local function RuledOut(pickup, player)
+	if C_QuestLog.IsOnQuest(pickup.questID) then
+		return true
+	end
+	if
+		player.level < pickup.requiredLevel or (pickup.requiredMaxLevel > 0 and player.level > pickup.requiredMaxLevel)
+	then
+		return true
+	end
+	if player.race and pickup.requiredRaces > 0 and bit.band(pickup.requiredRaces, player.race) == 0 then
+		return true
+	end
+	if player.class and pickup.requiredClasses > 0 and bit.band(pickup.requiredClasses, player.class) == 0 then
+		return true
+	end
+	local minStanding = pickup.minRep and ns.Reputation.Standing(pickup.minRep.factionID)
+	if minStanding and minStanding.value < pickup.minRep.value then
+		return true
+	end
+	local maxStanding = pickup.maxRep and ns.Reputation.Standing(pickup.maxRep.factionID)
+	if maxStanding and maxStanding.value >= pickup.maxRep.value then
+		return true
+	end
+	local rank = pickup.skill and SkillRank(pickup.skill.skillID)
+	if rank and rank < pickup.skill.rank then
+		return true
+	end
+	if #pickup.preSingle > 0 then
+		local any, answered = false, false
+		for _, id in ipairs(pickup.preSingle) do
+			local done = Completed(id)
+			answered = answered or done ~= nil
+			any = any or done == true
+		end
+		if answered and not any then
+			return true
+		end
+	end
+	for _, id in ipairs(pickup.preGroup) do
+		if Completed(id) == false then
+			return true
+		end
+	end
+	for _, id in ipairs(pickup.exclusive) do
+		if Completed(id) or C_QuestLog.IsOnQuest(id) then
+			return true
+		end
+	end
+	return false
+end
+
+-- The commissions the player could pick up now: repeatables an NPC starts that are not in the log, within the
+-- character's level, race and class, with the profession rank, reputation and quest history QuestieDB lists for them.
+-- nil while the first scan is running. A gate the client cannot answer never removes a quest.
+---@param onReady fun()? runs when the first scan finishes
+---@return CommissionsPickup[]?
+function Questie.Pickups(onReady)
+	local all = AllPickups(onReady)
+	local db = Library()
+	if not (all and db) then
+		return nil
+	end
+	local classID = select(3, UnitClass("player"))
+	local player = {
+		level = UnitLevel("player"),
+		race = RaceMask(db),
+		class = type(classID) == "number" and 2 ^ (classID - 1) or nil,
+	}
+	local available = {}
+	for _, pickup in ipairs(all) do
+		if not RuledOut(pickup, player) then
+			available[#available + 1] = pickup
+		end
+	end
+	return available
 end
 
 -- A quest's commission category, false for a quest that is not a commission, or nil when QuestieDB cannot answer

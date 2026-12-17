@@ -119,6 +119,16 @@ local ns = {
 		CommissionCategory = function(questID)
 			return categories[questID]
 		end,
+		Pickups = function()
+			return nil
+		end,
+		Rewards = function()
+			return {}
+		end,
+		FactionID = function() end,
+	},
+	Reputation = {
+		Standing = function() end,
 	},
 }
 foreverCore.Register = function(name)
@@ -146,7 +156,7 @@ end
 local chunk = assert(loadfile("Core/API.lua"))
 local API = chunk("CommissionsForever", ns)
 
-assert(API.version == 2 and API.minor == 0, "publishes version 2, minor 0")
+assert(API.version == 2 and API.minor == 1, "publishes version 2, minor 1")
 assert(API.Leaderboard == nil, "the board member is removed")
 assert(_G.CommissionsForever.API == API and ns.API == API, "publishes the table on the addon's global")
 
@@ -354,7 +364,7 @@ foreverCore.APIKit = olderKit
 local olderChunk = assert(loadfile("Core/API.lua"))
 local olderAPI = olderChunk("CommissionsForever", ns)
 assert(#published == 0, "a kit at minor 1 is never asked to publish")
-assert(olderAPI.version == 2 and olderAPI.minor == 0, "and the API loads unchanged")
+assert(olderAPI.version == 2 and olderAPI.minor == 1, "and the API loads unchanged")
 foreverCore.APIKit = kit
 _G.CommissionsForever.API = API
 
