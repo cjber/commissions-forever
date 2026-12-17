@@ -25,6 +25,8 @@ local ROUTE_REASONS = {
 	questie = L["Install QuestieDB to find where your commissions are handed in."],
 	unclassified = L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB."],
 	none = L["No quest in your log is a commission. Accept one, then try again."],
+	exalted = L["Every commission in your log is for a faction you have at Exalted."],
+	scanning = L["QuestieDB's quests are still being read. Try again in a moment."],
 	unplaced = L["QuestieDB does not know where your commissions are handed in."],
 	shortestPath = L["Install Shortest Path Forever to get a turn-in route."],
 	declined = L["Shortest Path Forever could not start the route."],
@@ -193,6 +195,7 @@ local function Describe(item)
 		for _, entry in ipairs(item.reputation) do
 			if entry.nextLabel and entry.toNext > 0 then
 				local left = L["%d to %s"]:format(entry.toNext, entry.nextLabel)
+				-- A pickup row's second line names its giver, so the distance to the next standing stays in the tooltip.
 				detail = detail == "" and left or detail
 				notes[#notes + 1] = L["%d more reputation reaches %s."]:format(entry.toNext, entry.nextLabel)
 			end

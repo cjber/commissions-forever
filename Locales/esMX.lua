@@ -26,6 +26,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions se abre en la ventana de Profesiones. Ábrela desde tu libro de hechizos."
 L["Commissions opens when combat ends."] = "Commissions se abre cuando termina el combate."
+L["Every commission in your log is for a faction you have at Exalted."] =
+	"Todos los encargos de tu registro son de una facción con la que eres Exaltado."
 L["Hand-ins to a faction you have at Exalted give nothing, so they are left out."] =
 	"Las entregas a una facción con la que eres Exaltado no dan nada, así que se omiten."
 L["Handing this in gives %s."] = "Entregar esto da %s."
@@ -52,6 +54,8 @@ L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB.
 	"QuestieDB no puede saber cuáles de tus misiones son encargos. Actualiza QuestieDB."
 L["QuestieDB does not know where your commissions are handed in."] =
 	"QuestieDB no sabe dónde se entregan tus encargos."
+L["QuestieDB's quests are still being read. Try again in a moment."] =
+	"Aún se están leyendo las misiones de QuestieDB. Inténtalo de nuevo en un momento."
 L["Shortest Path Forever could not start the route."] = "Shortest Path Forever no pudo iniciar la ruta."
 L["Turn-in"] = "Entrega"
 L["Turn-ins recorded on this character: %d"] = "Entregas registradas en este personaje: %d"

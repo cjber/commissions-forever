@@ -28,6 +28,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions открывается в окне профессий. Откройте его из книги заклинаний."
 L["Commissions opens when combat ends."] = "Commissions откроется после боя."
+L["Every commission in your log is for a faction you have at Exalted."] =
+	"Все заказы в вашем журнале относятся к фракциям, с которыми у вас уже Превознесение."
 L["Hand-ins to a faction you have at Exalted give nothing, so they are left out."] =
 	"Сдача предметов фракции, с которой у вас Превознесение, ничего не даёт, поэтому они не учитываются."
 L["Handing this in gives %s."] = "За сдачу вы получите: %s."
@@ -56,6 +58,8 @@ L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB.
 	"QuestieDB не может определить, какие из ваших заданий являются заказами. Обновите QuestieDB."
 L["QuestieDB does not know where your commissions are handed in."] =
 	"QuestieDB не знает, где сдаются ваши заказы."
+L["QuestieDB's quests are still being read. Try again in a moment."] =
+	"Задания QuestieDB ещё считываются. Повторите через мгновение."
 L["Shortest Path Forever could not start the route."] =
 	"Shortest Path Forever не удалось начать маршрут."
 L["Turn-in"] = "Сдача"

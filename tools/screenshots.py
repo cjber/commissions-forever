@@ -70,14 +70,45 @@ CATEGORIES = """{
     [1001] = "cenarionCircle", [1002] = "timbermawHold", [1003] = "timbermawHold", [1004] = "morrowgrain",
     [1005] = "morrowgrain", [1006] = "thoriumBrotherhood", [1007] = "thoriumBrotherhood", [1008] = "thoriumBrotherhood",
 }"""
+# The client's standing and QuestieDB's reward per quest for the reputation scene: every faction below Exalted, and
+# one Argent Dawn commission not yet picked up.
+REPUTATION = """{
+    standings = {
+        [609] = { name = "Cenarion Circle", value = 6650, toNext = 2350, nextLabel = "Revered" },
+        [576] = { name = "Timbermaw Hold", value = 3400, toNext = 5600, nextLabel = "Honored" },
+        [59] = { name = "Thorium Brotherhood", value = 12100, toNext = 8900, nextLabel = "Exalted" },
+        [69] = { name = "Darnassus", value = 21000, toNext = 0, nextLabel = "Exalted" },
+        [529] = { name = "Argent Dawn", value = 4200, toNext = 4800, nextLabel = "Honored" },
+    },
+    factionIDs = {
+        CENARION_CIRCLE = 609, TIMBERMAW_HOLD = 576, THORIUM_BROTHERHOOD = 59, DARNASSUS = 69, ARGENT_DAWN = 529,
+    },
+    rewards = {
+        [1001] = { { factionID = 609, amount = 250 } }, [1002] = { { factionID = 576, amount = 300 } },
+        [1003] = { { factionID = 576, amount = 300 } }, [1004] = { { factionID = 69, amount = 50 } },
+        [1006] = { { factionID = 59, amount = 75 } }, [1007] = { { factionID = 59, amount = 500 } },
+        [1008] = { { factionID = 59, amount = 300 } }, [2001] = { { factionID = 529, amount = 25 } },
+    },
+    pickups = {
+        {
+            questID = 2001, name = "Minion's Scourgestones", category = "argentDawn", itemIDs = { 12840 },
+            giverIDs = { 1 },
+        },
+    },
+    giver = "Duke Nicholas Zverenhoff",
+}"""
 BAGS = """{
     [14529] = 22, [21377] = 5, [21383] = 2, [11040] = 12, [11018] = 7, [11370] = 4,
-    [17012] = 6, [11382] = 1, [17010] = 2, [17011] = 1, [20741] = 1, [20742] = 1, [12844] = 3,
+    [17012] = 6, [11382] = 1, [17010] = 2, [17011] = 1, [20741] = 1, [20742] = 1, [12844] = 3, [12840] = 14,
 }"""
 
 
-def sample_rows(objectives=OBJECTIVES):
-    """Use the same sorting, active-assignment merge and bag-only filtering as the client."""
+def sample_rows(objectives=OBJECTIVES, reputation=False):
+    """Use the same sorting, active-assignment merge and bag-only filtering as the client.
+
+    With reputation, the model also gets the client's standings, QuestieDB's rewards and a pickup, and each row carries
+    the two second lines UI/Window.lua's Describe writes from them.
+    """
     result = subprocess.run(
         [
             "luajit",
@@ -94,9 +125,34 @@ ns.Questie = {{
     end,
 }}
 assert(loadfile("Core/Model.lua"))("CommissionsForever", ns)
-for _, row in ipairs(ns.Model.Inventory(function(id) return bags[id] or 0 end, objectives)) do
-    print(row.itemID .. "\\t" .. row.count .. "\\t" .. (row.need and tostring(row.need) or "-")
-        .. "\\t" .. row.turnIn.faction)
+local reputation = {REPUTATION if reputation else "nil"}
+if reputation then
+    -- Held materials of no commission would push the pickup below the fold, so this scene carries none.
+    for _, itemID in ipairs({{ 17010, 17011, 20741, 20742, 12844 }}) do
+        bags[itemID] = nil
+    end
+end
+local context = reputation and {{
+    pickups = reputation.pickups,
+    rewards = function(questID) return reputation.rewards[questID] or {{}} end,
+    standing = function(factionID) return reputation.standings[factionID] end,
+    factionID = function(name) return reputation.factionIDs[name] end,
+}}
+-- Describe's second lines, in its phrases: the giver or the distance to the next standing, and the reward.
+local function Lines(row)
+    local detail, reward = row.pickup and ("Not picked up: " .. reputation.giver) or "", {{}}
+    for _, entry in ipairs(row.reputation or {{}}) do
+        reward[#reward + 1] = ("+%d %s"):format(entry.amount, entry.name)
+        if detail == "" and entry.nextLabel and entry.toNext > 0 then
+            detail = ("%d to %s"):format(entry.toNext, entry.nextLabel)
+        end
+    end
+    return detail, table.concat(reward, ", ")
+end
+for _, row in ipairs(ns.Model.Inventory(function(id) return bags[id] or 0 end, objectives, context)) do
+    local detail, reward = Lines(row)
+    print(row.itemID .. "\\t" .. row.count .. "\\t" .. (row.need and tostring(row.need) or row.pickup and "?" or "-")
+        .. "\\t" .. row.turnIn.faction .. "\\t" .. detail .. "\\t" .. reward)
 end""",
         ],
         cwd=ROOT,
@@ -106,21 +162,23 @@ end""",
     )
     rows = []
     for line in result.stdout.splitlines():
-        item_id, count, need, source = line.split("\t")
+        item_id, count, need, source, detail, reward = line.split("\t")
         rows.append(
             {
                 "itemID": int(item_id),
                 "count": int(count),
-                "need": None if need == "-" else int(need),
+                "need": need,
                 "source": source,
+                "detail": detail,
+                "reward": reward,
             }
         )
     return rows
 
 
-def window(ui, *, query="", bag_only=False, route_reason=None):
+def window(ui, *, query="", bag_only=False, route_reason=None, reputation=False):
     # A route reason is pressed with no commission in the log, so only bag materials are listed.
-    rows = sample_rows("{}" if bag_only or route_reason else OBJECTIVES)
+    rows = sample_rows("{}" if bag_only or route_reason else OBJECTIVES, reputation)
     if query:
         needle = query.lower()
         rows = [row for row in rows if needle in ui.item(row["itemID"]).name.lower() or needle in row["source"].lower()]
@@ -166,20 +224,28 @@ def window(ui, *, query="", bag_only=False, route_reason=None):
         canvas.text(ix + int(offset), iy + 10, label, wowmock.FONTS["GameFontNormalSmall"], width=int(width))
     if not rows:
         canvas.text(ix + 12, iy + 42, "No tracked materials found", wowmock.FONTS["GameFontDisableSmall"], width=560)
+    view_height = ih - 36
     for index, row in enumerate(rows):
+        # The scroll frame clips at its height, so a row past it is not drawn.
+        if (index + 1) * ROW_HEIGHT > view_height:
+            break
         # Scroll content TOPLEFT (4,-32), each row TOPLEFT (4,-index*ROW_HEIGHT).
         rx, ry = ix + 8, iy + 32 + index * ROW_HEIGHT
         row_atlas(canvas, ui, "common-button-list-large", rx, ry, ROW_WIDTH, ROW_HEIGHT)
         item = ui.item(row["itemID"])
         canvas.draw(ui.texture(item.icon), rx + 4, ry + 3, 24, 24)
-        for offset, text, font, width in [
-            (36, item.name, "GameFontHighlight", 218),
-            (260, row["source"], "GameFontHighlightSmall", 170),
-            (440, str(row["count"]), "GameFontHighlight", 64),
-            (510, "-" if row["need"] is None else str(row["need"]), "GameFontHighlight", 64),
+        # Window.Refresh: a row with a second line puts its first lines 3 from the top, the second at 18.
+        top = 3 if row["detail"] or row["reward"] else 8
+        for offset, dy, text, font, width in [
+            (36, top, item.name, "GameFontHighlight", 218),
+            (260, top + 1, row["source"], "GameFontHighlightSmall", 170),
+            (440, 8, str(row["count"]), "GameFontHighlight", 64),
+            (510, 8, row["need"], "GameFontHighlight", 64),
+            (36, 18, row["detail"], "GameFontDisableSmall", 218),
+            (260, 18, row["reward"], "GameFontDisableSmall", 170),
         ]:
-            canvas.text(rx + offset, ry + 8, text, wowmock.FONTS[font], width=width)
-    view_height = ih - 36
+            if text:
+                canvas.text(rx + offset, ry + dy, text, wowmock.FONTS[font], width=width)
     content_height = max(len(rows) * ROW_HEIGHT, 1)
     wowmock.minimal_scrollbar(
         canvas,
@@ -223,6 +289,7 @@ def main():
     variants = {
         "window.png": window(ui),
         "window-search.png": window(ui, query="Favor"),
+        "window-reputation.png": window(ui, reputation=True),
         "window-bags.png": window(ui, bag_only=True),
         "window-route.png": window(
             ui, route_reason="No quest in your log is a commission. Accept one, then try again."

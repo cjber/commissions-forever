@@ -28,6 +28,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions는 전문 기술 창에서 열립니다. 마법책에서 여세요."
 L["Commissions opens when combat ends."] = "Commissions는 전투가 끝나면 열립니다."
+L["Every commission in your log is for a faction you have at Exalted."] =
+	"퀘스트 목록의 모든 의뢰가 이미 확고한 동맹인 평판 세력의 것입니다."
 L["Hand-ins to a faction you have at Exalted give nothing, so they are left out."] =
 	"확고한 동맹인 진영에 대한 납품은 아무것도 주지 않으므로 제외됩니다."
 L["Handing this in gives %s."] = "이것을 납품하면 %s을(를) 받습니다."
@@ -56,6 +58,8 @@ L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB.
 	"QuestieDB가 어떤 퀘스트가 의뢰인지 알 수 없습니다. QuestieDB를 업데이트하세요."
 L["QuestieDB does not know where your commissions are handed in."] =
 	"QuestieDB가 의뢰를 어디에 납품하는지 알지 못합니다."
+L["QuestieDB's quests are still being read. Try again in a moment."] =
+	"QuestieDB의 퀘스트를 아직 읽는 중입니다. 잠시 후 다시 시도하세요."
 L["Shortest Path Forever could not start the route."] =
 	"Shortest Path Forever가 경로를 시작할 수 없었습니다."
 L["Turn-in"] = "납품"

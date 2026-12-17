@@ -32,3 +32,16 @@ UIErrorsFrame = nil
 ---@field rightProfessionTabs CommissionsSideTab[]
 ---@type CommissionsProfessionsFrame
 ProfessionsFrame = nil
+
+-- The Forever client's skill-line API, absent from Ketho's pinned annotations; its fields are the client's generated
+-- SkillInfoDocumentation.
+---@class CommissionsSkillLine
+---@field skillID number
+---@field isHeader boolean
+---@field isCollapsed boolean
+---@field rank number
+---@class CommissionsSkillInfo
+---@field GetNumSkillLines fun(): number
+---@field GetSkillLineInfo fun(index: number): CommissionsSkillLine?
+---@type CommissionsSkillInfo
+C_SkillInfo = nil

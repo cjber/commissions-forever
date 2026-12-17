@@ -37,7 +37,7 @@ local ns = {
 			return { name = "NPC " .. npcID, map = 1, x = 0.5, y = 0.5 }
 		end,
 		Pickups = function()
-			return nil
+			return {}
 		end,
 		Rewards = function()
 			return {}
@@ -157,7 +157,11 @@ assert(
 assert(Route({}) and #sent == 1 and sent[1].title == "NPC 21", "a pickup alone is a route")
 rewards[7], rewards[20] = { { factionID = 1, amount = 10 } }, { { factionID = 1, amount = 10 } }
 standings[1] = { exalted = true }
-Refused({ { questID = 7, npcIDs = { 7 } } }, "none", "Exalted commissions and pickups give nothing")
+Refused({ { questID = 7, npcIDs = { 7 } } }, "exalted", "every commission in the log is for an Exalted faction")
+Refused({}, "none", "an Exalted pickup alone is no route")
+pickups = nil
+Refused({}, "scanning", "nothing to route while the pickup walk runs says so")
+pickups = { { questID = 20, giverIDs = { 21 } } }
 standings[1] = { exalted = false }
 assert(Route({ { questID = 7, npcIDs = { 7 } } }) and #sent == 2, "a faction below Exalted keeps both")
 pickups, rewards, standings = nil, {}, {}

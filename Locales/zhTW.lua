@@ -25,6 +25,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions 在專業技能視窗中開啟。請從法術書開啟。"
 L["Commissions opens when combat ends."] = "戰鬥結束後 Commissions 才會開啟。"
+L["Every commission in your log is for a faction you have at Exalted."] =
+	"你任務日誌中的所有委託都屬於你已達到崇拜的陣營。"
 L["Hand-ins to a faction you have at Exalted give nothing, so they are left out."] =
 	"向你已達到崇拜的陣營交付不會獲得任何東西，因此不計入。"
 L["Handing this in gives %s."] = "交付此物可獲得%s。"
@@ -49,6 +51,8 @@ L["Open turn-in route"] = "開啟交付路線"
 L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB."] =
 	"QuestieDB 無法判斷你的哪些任務是委託。請更新 QuestieDB。"
 L["QuestieDB does not know where your commissions are handed in."] = "QuestieDB 不知道你的委託在哪裡交付。"
+L["QuestieDB's quests are still being read. Try again in a moment."] =
+	"QuestieDB 的任務仍在讀取中。請稍後再試。"
 L["Shortest Path Forever could not start the route."] = "Shortest Path Forever 無法開始路線。"
 L["Turn-in"] = "交付"
 L["Turn-ins recorded on this character: %d"] = "此角色已記錄的交付：%d"

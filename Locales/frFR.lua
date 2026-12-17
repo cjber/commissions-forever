@@ -26,6 +26,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions s'ouvre dans la fenêtre des métiers. Ouvrez-la depuis votre livre de sorts."
 L["Commissions opens when combat ends."] = "Commissions s'ouvre à la fin du combat."
+L["Every commission in your log is for a faction you have at Exalted."] =
+	"Toutes les commandes de votre journal concernent une faction auprès de laquelle vous êtes Exalté."
 L["Hand-ins to a faction you have at Exalted give nothing, so they are left out."] =
 	"Les remises à une faction avec laquelle vous êtes Exalté ne rapportent rien, elles sont donc omises."
 L["Handing this in gives %s."] = "Remettre ceci donne %s."
@@ -53,6 +55,8 @@ L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB.
 	"QuestieDB ne peut pas dire lesquelles de vos quêtes sont des commandes. Mettez QuestieDB à jour."
 L["QuestieDB does not know where your commissions are handed in."] =
 	"QuestieDB ne sait pas où vos commandes sont rendues."
+L["QuestieDB's quests are still being read. Try again in a moment."] =
+	"Les quêtes de QuestieDB sont encore en cours de lecture. Réessayez dans un instant."
 L["Shortest Path Forever could not start the route."] = "Shortest Path Forever n'a pas pu démarrer l'itinéraire."
 L["Turn-in"] = "Remise"
 L["Turn-ins recorded on this character: %d"] = "Remises enregistrées sur ce personnage : %d"

@@ -69,8 +69,8 @@ function ns.Refresh(scanObjectives)
 		objectivesScanned, waitingNames = read == true, waiting or {}
 		scannedGeneration = generation
 	end
-	ns.Pickups = ns.Questie.Pickups(RefreshWhenScanned)
-	ns.Rows = ns.Model.Inventory(ItemCount, ns.ActiveObjectives, ModelContext(ns.Pickups))
+	local pickups = ns.Questie.Pickups(RefreshWhenScanned)
+	ns.Rows = ns.Model.Inventory(ItemCount, ns.ActiveObjectives, ModelContext(pickups))
 	ns.Refreshed = true
 	ns.APIChanged("refresh")
 	if ns.Window and ns.Window.Refresh then
@@ -89,9 +89,10 @@ end
 -- it. A commission whose every rewarded faction is Exalted gives nothing, so it is left out. A route that cannot
 -- start says why:
 -- "questie" (QuestieDB is not loaded), "unclassified" (it cannot classify a quest in the log), "none" (no commission
--- in the log), "unplaced" (no finisher has a known place),
+-- in the log), "exalted" (the log holds commissions, every one for an Exalted faction), "scanning" (nothing to route
+-- yet, and QuestieDB's quests are still being read for pickups), "unplaced" (no finisher has a known place),
 -- "shortestPath" (Shortest Path Forever is not loaded) or "declined" (it would not start the route).
----@return boolean, ("questie"|"unclassified"|"none"|"unplaced"|"shortestPath"|"declined")?
+---@return boolean, ("questie"|"unclassified"|"none"|"exalted"|"scanning"|"unplaced"|"shortestPath"|"declined")?
 function ns.NavigateActiveAssignments()
 	if not ns.Questie.Available() then
 		return false, "questie"
@@ -119,13 +120,17 @@ function ns.NavigateActiveAssignments()
 			AddStops(commission.npcIDs)
 		end
 	end
-	for _, pickup in ipairs(ns.Questie.Pickups() or {}) do
+	local pickups = ns.Questie.Pickups(RefreshWhenScanned)
+	for _, pickup in ipairs(pickups or {}) do
 		if select(2, ns.Model.QuestReputation(context, pickup.questID)) then
 			AddStops(pickup.giverIDs)
 		end
 	end
 	if not any then
-		return false, "none"
+		if not pickups then
+			return false, "scanning"
+		end
+		return false, #commissions > 0 and "exalted" or "none"
 	end
 	if #stops == 0 then
 		return false, "unplaced"

@@ -74,7 +74,9 @@ function Model.QuestReputation(context, questID)
 	return list, #rewards == 0 or #list > 0
 end
 
--- Whether a category's own factions are all Exalted, so a bag-only row of its items has nothing to hand in for.
+-- Whether every faction of a category that this character can earn is Exalted, so a bag-only row of its items has
+-- nothing to hand in for. A faction whose standing the client does not report is one this character cannot earn (the
+-- opposing side's), so it does not count either way.
 ---@param context CommissionsModelContext
 ---@param turnIn table
 ---@return boolean
@@ -83,10 +85,12 @@ local function CategoryExalted(context, turnIn)
 	for _, name in ipairs(turnIn.reputationFactions or {}) do
 		local factionID = context.factionID(name)
 		local standing = factionID and context.standing(factionID)
-		if not (standing and standing.exalted) then
-			return false
+		if standing then
+			if not standing.exalted then
+				return false
+			end
+			any = true
 		end
-		any = true
 	end
 	return any
 end
@@ -106,8 +110,8 @@ function Model.Inventory(getCount, objectives, context)
 			if context then
 				reputation, open = Model.QuestReputation(context, objective.questID)
 			end
-			active[objective.itemID] = true
 			if open then
+				active[objective.itemID] = true
 				rows[#rows + 1] = {
 					-- The quest's own name stands in the window's turn-in column; its category is what it counts as.
 					turnIn = { key = "active:" .. objective.questID, faction = objective.questName },

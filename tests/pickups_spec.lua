@@ -64,6 +64,23 @@ local KEYS = {
 	requiredMinRep = 8,
 	finishedBy = 9,
 	sourceItemId = 10,
+	requiredClasses = 11,
+	requiredMaxLevel = 12,
+	requiredMaxRep = 13,
+	requiredSkill = 14,
+	preQuestSingle = 15,
+	preQuestGroup = 16,
+	exclusiveTo = 17,
+}
+-- The optional gates, by field, as the quest table names them.
+local GATES = {
+	requiredClasses = "classes",
+	requiredMaxLevel = "maxLevel",
+	requiredMaxRep = "maxRep",
+	requiredSkill = "skill",
+	preQuestSingle = "preSingle",
+	preQuestGroup = "preGroup",
+	exclusiveTo = "exclusive",
 }
 local library = {
 	Meta = { QuestMeta = { questKeys = KEYS } },
@@ -103,6 +120,8 @@ local library = {
 					values[index] = quest.minRep
 				elseif field == "finishedBy" then
 					values[index] = { { 42 } }
+				elseif GATES[field] then
+					values[index] = quest[GATES[field]]
 				end
 			end
 			return values
@@ -122,21 +141,48 @@ rawset(_G, "C_Timer", {
 	end,
 })
 local inLog = { [104] = true }
+local completed = {}
 rawset(_G, "C_QuestLog", {
 	IsOnQuest = function(questID)
 		return inLog[questID] == true
+	end,
+	IsQuestFlaggedCompleted = function(questID)
+		return completed[questID] == true
 	end,
 })
 rawset(_G, "UnitLevel", function()
 	return 45
 end)
+local classID = 1
+rawset(_G, "UnitClass", function()
+	return "Warrior", "WARRIOR", classID
+end)
+local skillLines = { { skillID = 164, rank = 150 } }
+rawset(_G, "C_SkillInfo", {
+	GetNumSkillLines = function()
+		return #skillLines
+	end,
+	GetSkillLineInfo = function(index)
+		return skillLines[index]
+	end,
+})
 local raceID = 1
 rawset(_G, "UnitRace", function()
 	return "Human", "Human", raceID
 end)
 local standings = { [59] = { value = 100 } }
+local journal = {}
 local ns = {
 	TurnIns = TURN_INS,
+	core = {
+		SafeCall = function(name, callback)
+			local ok, err = pcall(callback)
+			if not ok then
+				journal[#journal + 1] = name .. ": " .. tostring(err)
+			end
+			return ok
+		end,
+	},
 	Reputation = {
 		Standing = function(factionID)
 			return standings[factionID]
@@ -207,4 +253,52 @@ standings[59] = { value = 9000 }
 assert(Names(Questie.Pickups()) == "Dark Iron Ore, Needs Honored", "a character with the standing can take it")
 standings[59] = nil
 assert(#Questie.Pickups() == 2, "a standing the client cannot answer never removes a quest")
+quests[100].level = 40
+
+-- The other gates QuestieDB lists: class, level cap, standing cap, profession rank and quest history. The walk reads
+-- each quest once a session, so each case loads the file afresh and walks again.
+local function Fresh()
+	local fresh = { TurnIns = TURN_INS, Reputation = ns.Reputation, core = ns.core }
+	assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", fresh)
+	fresh.Questie.Pickups()
+	while #timers > 0 do
+		table.remove(timers)()
+	end
+	return fresh.Questie.Pickups()
+end
+local function Gate(field, value, want, name)
+	quests[100][field] = value
+	local list = Fresh()
+	assert((list[1] ~= nil and list[1].name == "Dark Iron Ore") == want, name .. ": " .. Names(list))
+	quests[100][field] = nil
+end
+standings[59] = { value = 100 }
+Gate("classes", 2, false, "another class's quest is not offered")
+Gate("classes", 1, true, "the character's class keeps it")
+Gate("maxLevel", 40, false, "a quest capped below the character's level is not offered")
+Gate("maxRep", { 59, 50 }, false, "a standing past the cap rules it out")
+Gate("skill", { 164, 200 }, false, "a profession rank below the requirement rules it out")
+Gate("skill", { 164, 100 }, true, "a high enough rank keeps it")
+Gate("skill", { 197, 1 }, false, "a profession the character lacks rules it out")
+Gate("preSingle", { 50, 51 }, false, "none of the single prerequisites done rules it out")
+completed[51] = true
+Gate("preSingle", { 50, 51 }, true, "one single prerequisite done keeps it")
+Gate("preGroup", { 50, 51 }, false, "a group prerequisite not done rules it out")
+completed[50] = true
+Gate("preGroup", { 50, 51 }, true, "every group prerequisite done keeps it")
+Gate("exclusive", { 52 }, true, "an exclusive quest not taken keeps it")
+inLog[52] = true
+Gate("exclusive", { 52 }, false, "an exclusive quest in the log rules it out")
+inLog[52] = nil
+skillLines = { { isHeader = true, isCollapsed = true } }
+Gate("skill", { 164, 200 }, true, "a collapsed header hides the lines, so the quest stays")
+
+-- A slice that fails settles what the walk found, so it never stays running, and the error reaches the journal.
+local clock = rawget(_G, "debugprofilestop")
+rawset(_G, "debugprofilestop", function()
+	error("broken clock")
+end)
+assert(Fresh(), "a failed walk still answers")
+assert(#journal == 1 and journal[1]:find("pickup scan", 1, true), "the failure is journaled under the scan's name")
+rawset(_G, "debugprofilestop", clock)
 print("Commissions Forever pickup specs passed")
