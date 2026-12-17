@@ -2,7 +2,7 @@ Commissions Forever adds a Commissions page to the Professions window. A commiss
 
 QuestieDB, SkillUp Forever and Shortest Path Forever are optional. QuestieDB supplies quest finishers and their locations; without it the list still counts your materials. SkillUp Forever adds recipe materials to what other addons can read from Commissions Forever.
 
-![The Commissions page listing each turn-in material with the count in your bags, what the quest needs, and the reputation the hand-in gives](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window.png)
+![The Commissions page listing each turn-in material, the count in your bags, what the quest needs and the reputation it gives](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window.png)
 
 Rows are grouped by category, with the count in your bags, what the quest still asks for and the reputation it gives. Commissions you have not picked up come last.
 
