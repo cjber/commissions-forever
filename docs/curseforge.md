@@ -34,7 +34,7 @@ Hand-in places, reputation rows, not-picked-up commissions, your active commissi
 
 ## Usage
 
-Open the Professions window and the page appears with it. `/commissions` asks you to open Professions first, then shows the page; you can also press the Commissions tab on the window's side. Choose **Open turn-in route** to send the stops to Shortest Path Forever.
+Type `/commissions` or press the Commissions tab on the side of the Professions window. If Professions is closed, `/commissions` asks you to open it from your spellbook and shows the page once it opens. Choose **Open turn-in route** to send the stops to Shortest Path Forever.
 
 For a bug report, paste `/commissions report`.
 
