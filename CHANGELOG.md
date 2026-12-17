@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0] - 2026-12-17
+
+<!-- discord-image: docs/screenshots/window-reputation.png -->
+
+### Added
+
+- **Each row shows the reputation a hand-in gives and how much is left to the next standing.** Hover a row for the full explanation. A faction you have at Exalted leaves the list and the turn-in route, because a hand-in there gives nothing.
+- **Repeatable commissions you have not picked up yet now show in the list.** Each row names the quest, who gives it and how many of the item you already hold; how many it asks for shows once the quest is in your log. Only quests your character can take are listed: level, race, class, profession, standing and earlier quests all count. Open turn-in route also visits the people who give them.
+
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
 ## [0.4.35] - 2026-12-16
 
 <!-- forever-core-sync -->
