@@ -36,8 +36,7 @@ Set `FOREVER_CORE` to a ForeverCore checkout at `tools/forever-core.txt`'s ref w
 
 ## Core flows
 
-The flows players rely on, each walked by a scenario that must stay green (WFA-41). A change to
-how one behaves ships as a CurseForge beta first.
+The flows players rely on; WFA-41 says how a change to one ships.
 
 - Press the Commissions side tab in the Professions window and the page opens; every native tab hands the window back: `tests/sim/professions_page_scenario.lua`
 - Type `/commissions` and the page opens with the Professions window (after combat when in combat): `tests/sim/professions_page_scenario.lua`
