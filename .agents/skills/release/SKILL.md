@@ -17,24 +17,16 @@ authorization. A preparation-only request ends before tags or uploads.
 1. Fetch origin and tags. Inventory open PRs, local branches, worktrees and
    unpushed changes. Land only authorized, reviewed PRs with all checks green on
    their current heads. Preserve unfinished work and list anything excluded.
-2. Inspect the latest data-refresh run, open data PRs and refresh-failure issues.
-   Compare the selected client build and companion versions with current upstream
-   sources. Refresh through the documented workflow/generators where needed;
-   `python3 tools/check_generated.py` reproduces the selected pins but does not
-   prove that those pins are newest. Inspect `python3 tools/data_report.py --base
-   <last-release-tag>`. Keep generated data and its source pins together.
+2. Check that the generated files are current: `python3 tools/forever_tools/credits.py --check`. `Data/TurnIns.lua`
+   is hand-maintained: compare it with the behaviour being released.
 3. Prepare release changes on a branch from fresh main. Choose a new version from
    the changes since the last tag. Run `python3 tools/changelog.py release X.Y.Z`: it writes `## [X.Y.Z] - YYYY-MM-DD`
    (UTC date) from the `changes/*.md` fragments and deletes them. Keep the TOC version
-   as `@project-version@`. Set `ns.WHATS_NEW` in `Core/Core.lua` (the chat line
-   after an update) to the bold lead of one of this version's bullets;
-   `tests/core_spec.lua` fails while it names an older entry. Run
-   `python3 tools/changelog.py --check X.Y.Z` and
+   as `@project-version@`. Run `python3 tools/changelog.py --check X.Y.Z` and
    `python3 tools/changelog.py --check`; inspect the extracted version notes.
    Public API changes go under an optional `### For addon authors` subsection after the
    player bullets; the release notes carry it as written.
-   Then translate every phrase added since the last tag (the new `ns.WHATS_NEW` included)
-   into each shipped locale (WFA-34), marked as `Locales/README.md` says, until
+   Then translate every phrase added since the last tag into each shipped locale (WFA-34), marked as `Locales/README.md` says, until
    `python3 tools/check_locales.py --release` passes.
 
 ## Refresh every presentation surface
