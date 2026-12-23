@@ -48,7 +48,7 @@ jobs:
           persist-credentials: false
       # Every tool version this job runs lives in this checkout's tools/toolchain.json, which the action reads (its
       # manifest input defaults to that file, resolved against the workspace) and installs and verifies each pin from.
-      - uses: cjber/forever-core/.github/actions/toolchain@2596f68e68f9a727496a19f3f801c8a7039357d2 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@3edb92cccb027b6fc00bf3571dc105c3e26a9928 # main
         with:
           tools: lua stylua
       - run: luacheck .
@@ -104,9 +104,9 @@ jobs:
           persist-credentials: false
       # Every tool version this job runs lives in this checkout's tools/toolchain.json, which the action reads and
       # installs and verifies each pin from.
-      - uses: cjber/forever-core/.github/actions/toolchain@2596f68e68f9a727496a19f3f801c8a7039357d2 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@3edb92cccb027b6fc00bf3571dc105c3e26a9928 # main
         with:
-          tools: lua luals
+          tools: lua luals wowlua_ls
       - run: bash tools/typecheck.sh
 
   project-rules:
@@ -164,7 +164,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # Every tool version this job runs lives in this checkout's tools/toolchain.json.
-      - uses: cjber/forever-core/.github/actions/toolchain@2596f68e68f9a727496a19f3f801c8a7039357d2 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@3edb92cccb027b6fc00bf3571dc105c3e26a9928 # main
         with:
           tools: gitleaks
       - name: gitleaks
@@ -197,7 +197,7 @@ jobs:
           persist-credentials: false
       # check_package.py runs each spec over the packaged files and parses the package with the client's grammar,
       # so the job needs both LuaJIT and luac5.1, at tools/toolchain.json's pins.
-      - uses: cjber/forever-core/.github/actions/toolchain@2596f68e68f9a727496a19f3f801c8a7039357d2 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@3edb92cccb027b6fc00bf3571dc105c3e26a9928 # main
         id: toolchain
         with:
           tools: lua
