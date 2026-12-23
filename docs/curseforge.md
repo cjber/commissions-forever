@@ -8,7 +8,7 @@ Rows are grouped by category, with the count in your bags, what the quest still 
 
 ![The Commissions list narrowed by the search box to a single commission](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-search.png)
 
-The search box narrows the list to one material, commission or faction.
+The search box narrows the list by material name or the name in the Turn-in column.
 
 ![The Commissions page with the turn-in route ready to open](https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-route.png)
 
@@ -26,7 +26,7 @@ These images are generated previews of the Commissions UI.
 - **Not picked up.** Repeatable commissions you have not picked up yet are listed with their quest giver as the stop, counting the materials already in your bags.
 - **Live counts.** Bag and quest log changes refresh the list, and active quests fill in the Need column.
 - **Reputation.** Each row shows the reputation a hand-in gives and how much is left to the next standing. A faction at Exalted leaves the list and the route.
-- **Search.** Narrow the list to one material, commission or faction.
+- **Search.** Narrow the list by material name or the name in the Turn-in column.
 - **Turn-in route.** Open turn-in route sends the hand-in NPCs and the pickup quest givers to Shortest Path Forever.
 - **Hand-in totals.** Each repeat hand-in is counted from the day you install the addon, and other addons can read the total through its public API.
 
