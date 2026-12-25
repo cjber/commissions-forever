@@ -297,12 +297,12 @@ local function EachLogQuest(visit)
 end
 
 -- Every commission in the log with its finishers, whatever its objectives: kills and briefings have no item row in
--- ActiveObjectives and still have someone to hand in to. nil when QuestieDB cannot classify a quest in the log, so
--- an unanswered quest never reads as "not a commission".
+-- ActiveObjectives and still have someone to hand in to. nil when QuestieDB cannot read its quest fields or classify
+-- a quest in the log, so an unanswered quest never reads as "not a commission".
 ---@return {questID: integer, npcIDs: integer[]}[]?
 function Questie.ActiveCommissions()
 	local rows, unknown = {}, false
-	EachLogQuest(function(info, quest)
+	local read = EachLogQuest(function(info, quest)
 		local category = Questie.Category(info.questID)
 		if category == nil then
 			unknown = true
@@ -310,7 +310,7 @@ function Questie.ActiveCommissions()
 			rows[#rows + 1] = { questID = info.questID, npcIDs = Finishers(quest.finishers) }
 		end
 	end)
-	return not unknown and rows or nil
+	return read and not unknown and rows or nil
 end
 
 ---@return table[] rows active quest item objectives and finisher NPC IDs

@@ -181,7 +181,7 @@
     },
     {
       "source": "Core/Core.lua",
-      "sha256": "f771e45ff8197509a41217aaf262132d0e489367afa93aff5e7dc68874f06338",
+      "sha256": "7c7093d2fdb0cfaa3a965b744bea6215f78b13e7f781ad5f91d2f2fbad5c4457",
       "review": "Read Register, Refresh, Toggle, Start and navigation callbacks. NavigateActiveAssignments and EmptyReason return reason keys (and a level number) only, and its pickup and Exalted stops add no text; UI/Window.lua owns their phrases. Credits and report text are delegated to ForeverCore modules; no local FontObject is established. Dynamic NPC names, shared Thanks/report widgets and slash command handling are excluded.",
       "bindings": []
     },

@@ -28,11 +28,14 @@ local function ItemCount(itemID)
 	return C_Item.GetItemCount(itemID) or 0
 end
 
--- True once a scan read QuestieDB's quest fields: a bag change cannot change the quest log, so it reuses that scan and
--- only recounts the bags. A scan that could not read them settles nothing, so the next refresh scans again until it
--- can, and a scan from a library since replaced is not reused either.
+-- True once a scan read QuestieDB's quest fields and classified the log: a bag change cannot change the quest log, so
+-- it reuses that scan and only recounts the bags. A scan that could not settles nothing, so the next refresh scans
+-- again until it can, and a scan from a library since replaced is not reused either.
 local objectivesScanned = false
 local scannedGeneration ---@type integer?
+-- The log's commissions from the same scan as ns.ActiveObjectives, so the empty page never reads a later log than the
+-- rows. nil when QuestieDB could not classify it.
+local scannedCommissions ---@type {questID: integer, npcIDs: integer[]}[]?
 -- Objective items whose names had not cached at the last scan: the scan matches objectives by name, so a name
 -- arriving for one of them rescans.
 local waitingNames = {} ---@type table<integer, true>
@@ -103,7 +106,7 @@ end
 ---@return string reason a key of UI/Window.lua's EMPTY_REASONS
 ---@return integer? level the level a commission opens at, with "level"
 local function EmptyReason(pickups, locked)
-	local commissions = ns.Questie.ActiveCommissions()
+	local commissions = scannedCommissions
 	if not commissions then
 		return "unclassified"
 	end
@@ -138,7 +141,8 @@ function ns.Refresh(scanObjectives)
 	if scanObjectives or not objectivesScanned or generation ~= scannedGeneration then
 		local read, waiting
 		ns.ActiveObjectives, read, waiting = ns.Questie.ActiveObjectives()
-		objectivesScanned, waitingNames = read == true, waiting or {}
+		scannedCommissions = ns.Questie.ActiveCommissions()
+		objectivesScanned, waitingNames = read == true and scannedCommissions ~= nil, waiting or {}
 		scannedGeneration = generation
 	end
 	local pickups, locked = ns.Questie.Pickups(RefreshWhenScanned)

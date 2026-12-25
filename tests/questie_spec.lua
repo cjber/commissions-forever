@@ -227,7 +227,15 @@ questDB.GetAll = questieGetAll
 Fit(nil)
 assert(not ns.Questie.Available(), "QuestieDB is unavailable without the library")
 assert(next((ns.Questie.ActiveObjectives())) == nil, "no library lists no objectives")
-assert(next(ns.Questie.ActiveCommissions()) == nil, "no library lists no commissions")
+assert(ns.Questie.ActiveCommissions() == nil, "no library cannot classify the log")
+-- An installed library whose quest fields cannot be read has not said the log holds no commission.
+local readable = db.Meta.QuestMeta.questKeys
+db.Meta.QuestMeta.questKeys = { name = 1, finishedBy = 3 }
+Fit(db)
+assert(ns.Questie.Available(), "the library is installed")
+assert(ns.Questie.ActiveCommissions() == nil, "unreadable quest fields cannot classify the log")
+db.Meta.QuestMeta.questKeys = readable
+Fit(nil)
 assert(ns.Questie.NPC(42) == nil, "no library finds no NPC")
 
 -- A refused contract (GetLibQuestieDB answers nil) and a QuestieDB from before contract 6 (only the global) both

@@ -240,6 +240,23 @@ questie = false
 ns.Refresh()
 assert(ns.Empty == nil, "without QuestieDB the notice alone says what to do")
 questie = true
+
+-- The reason comes from the same scan as the rows: a bag change between accepting a commission and the log's own
+-- event reads neither again. A log QuestieDB could not classify is read again.
+ns.Questie.ActiveObjectives = function()
+	return {}, true
+end
+pickups, locked = {}, {}
+Empty({}, "none", nil, "an empty log")
+commissions = { { questID = 8 } }
+ns.Refresh()
+assert(ns.Empty.reason == "none", "a bag change reads the log no later than its rows")
+ns.Refresh(true)
+assert(ns.Empty.reason == "noItems", "a log change reads both again")
+Empty(nil, "unclassified", nil, "a log that cannot be classified")
+commissions = {}
+ns.Refresh()
+assert(ns.Empty.reason == "none", "an unclassified log is read again on a bag change")
 pickups, rewards, standings = nil, {}, {}
 
 -- Any command the shared report does not claim opens the Commissions page, including the commands Forever
