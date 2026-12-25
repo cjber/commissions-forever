@@ -446,6 +446,9 @@ assert(
 ns.Empty = { reason = "later" }
 window.Refresh()
 assert(window.empty.text:find("higher level and something more", 1, true), "a second gate names no level")
+ns.Empty = { reason = "combined" }
+window.Refresh()
+assert(window.empty.text:find("more than one step", 1, true), "steps that only open together are not one step")
 ns.Empty = nil
 window.Refresh()
 assert(not window.empty.shown, "without a reason the notice alone says what to do")

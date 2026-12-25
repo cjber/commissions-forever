@@ -28,6 +28,8 @@ L["Commissions opens in the Professions window. Open it from your spellbook."] =
 L["Commissions opens when combat ends."] = "Commissions se abre cuando termina el combate."
 L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
 	"Los encargos que aún no puedes aceptar están ocultos. Cada uno requiere un nivel más alto y algo más, como una misión previa o reputación."
+L["Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."] =
+	"Los encargos que aún no puedes aceptar están ocultos. Cada uno requiere más de un paso, como una misión previa y reputación."
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
 	"Los encargos que aún no puedes aceptar están ocultos. Completa sus misiones previas para abrirlos."
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =

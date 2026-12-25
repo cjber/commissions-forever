@@ -22,6 +22,7 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] = "Commissions opens in the Professions window. Open it from your spellbook."
 L["Commissions opens when combat ends."] = "Commissions opens when combat ends."
 L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] = "Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."
+L["Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."] = "Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] = "Commissions you cannot take yet are hidden. Finish their earlier quests to open them."
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] = "Commissions you cannot take yet are hidden. Raise your profession skill to open more."
 L["Commissions you cannot take yet are hidden. Raise your reputation to open more."] = "Commissions you cannot take yet are hidden. Raise your reputation to open more."

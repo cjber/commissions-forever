@@ -218,9 +218,15 @@ Empty({}, "level", 47, "the lowest level that alone opens one")
 locked[5] = Gated(13, 1, "earlier")
 Empty({}, "earlier", nil, "a step to take now comes before a level")
 locked[6] = Gated(14, 1, "standing", "earlier")
+Empty({}, "earlier", nil, "a gate beside another one is no step on its own")
+locked[6] = Gated(14, 1, "standing")
 Empty({}, "standing", nil, "then reputation")
 locked[7] = Gated(15, 1, "skill")
 Empty({}, "skill", nil, "a profession rank first")
+locked = { Gated(9, 1, "standing", "earlier") }
+Empty({}, "combined", nil, "no one step opens anything, and the level is met")
+locked[2] = Gated(10, 60, "level", "standing")
+Empty({}, "combined", nil, "no level is claimed for all when one needs none")
 -- A commission for an Exalted faction never shows, whatever it waits on.
 locked = { Gated(7, 30, "level"), Gated(7, 1, "skill"), Gated(7, 1, "standing"), Gated(7, 1, "earlier") }
 Empty({}, "none", nil, "only Exalted commissions are locked")

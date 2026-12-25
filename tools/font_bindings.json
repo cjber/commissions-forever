@@ -3,7 +3,7 @@
   "producers": [
     {
       "source": "UI/Window.lua",
-      "sha256": "ed4b644f7d33dccfa4bbd3f1fab115521affa13d725b1091af16992af1463660",
+      "sha256": "22246606eb46e3730618570829f7321c67a11f1d751ef9b59de6fd267d7849ab",
       "review": "Read Text, Row, Refresh, Attach, Open, Toggle and event callbacks, plus Core/Core.lua Refresh and toggle callers. Text explicitly assigns GameFontNormalLarge to the page heading, GameFontDisableSmall to notice/empty (empty shows the EMPTY_REASONS phrases and the no-match phrase, set in Refresh; the level line's number is dynamic), GameFontNormalSmall to column headings, and GameFontHighlight to row.name including the Item %d fallback, GameFontHighlightSmall to Window.total, whose only text is the Turn-ins recorded on this character: %d phrase set in ShowTotal (called from Refresh and Core/Stats.lua on a recorded turn-in), and GameFontHighlightSmall to Window.routeStatus, whose only text is a ROUTE_REASONS phrase set in the route button OnClick. No later font setters occur. Pinned Blizzard client b401e0332adfbf0460d319b06d8ea29279a941f1, Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml: SharedButtonSmallTemplate declares normal/highlight/disabled GameFontNormal/GameFontHighlight/GameFontDisable for route. Text assigns GameFontDisableSmall to row.detail and row.reputation, whose only text is dynamic: a giver or standing name with counts, so they are excluded. Tooltip/tab tooltip, chat and UIErrorsFrame messages, user search input, dynamic item/faction names and counts are excluded. AGENTS.md declares no custom font files; no custom font-file assignments occur in this repo.",
       "bindings": [
         {
@@ -55,6 +55,11 @@
           "font": "GameFontDisableSmall",
           "widget": "Window.empty",
           "phrase": "Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."
         },
         {
           "font": "GameFontDisableSmall",
@@ -176,7 +181,7 @@
     },
     {
       "source": "Core/Core.lua",
-      "sha256": "fbca321b7b542f8d3c358ce8bc9965b52c5c1b4579be3b81db2ab8deecc119f2",
+      "sha256": "f771e45ff8197509a41217aaf262132d0e489367afa93aff5e7dc68874f06338",
       "review": "Read Register, Refresh, Toggle, Start and navigation callbacks. NavigateActiveAssignments and EmptyReason return reason keys (and a level number) only, and its pickup and Exalted stops add no text; UI/Window.lua owns their phrases. Credits and report text are delegated to ForeverCore modules; no local FontObject is established. Dynamic NPC names, shared Thanks/report widgets and slash command handling are excluded.",
       "bindings": []
     },

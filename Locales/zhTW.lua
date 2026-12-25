@@ -27,6 +27,8 @@ L["Commissions opens in the Professions window. Open it from your spellbook."] =
 L["Commissions opens when combat ends."] = "戰鬥結束後 Commissions 才會開啟。"
 L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
 	"尚不能接取的委託已隱藏。它們都需要更高的等級以及其他條件，例如前置任務或聲望。"
+L["Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."] =
+	"尚不能接取的委託已隱藏。它們都需要不只一個步驟，例如前置任務和聲望。"
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
 	"尚不能接取的委託已隱藏。完成前置任務即可開放。"
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =

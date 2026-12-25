@@ -65,35 +65,34 @@ local function IsOpen(context, questID)
 	return (select(2, ns.Model.QuestReputation(context, questID)))
 end
 
--- The step that opens one of the locked commissions still worth taking. A gate the player can work on now comes first;
--- a level is named only for a commission nothing else holds back, so none opens later than promised.
+-- The step that opens one of the locked commissions still worth taking. A step is named only for a commission that
+-- nothing else holds back, so taking it does open one; a step the player can take now comes before a level.
 ---@param context CommissionsModelContext
 ---@param locked CommissionsLockedPickup[]
 ---@return string reason
 ---@return integer? level
 local function LockedReason(context, locked)
-	local now, level, later = {}, nil, false
+	local single, level, several = {}, nil, nil
 	for _, pickup in ipairs(locked) do
 		if IsOpen(context, pickup.questID) then
 			local gates = pickup.gates
-			if not gates.level then
-				for gate in pairs(gates) do
-					now[gate] = true
-				end
-			elseif not (gates.skill or gates.standing or gates.earlier) then
+			local gate = next(gates)
+			if next(gates, gate) then
+				several = (several == "combined" or not gates.level) and "combined" or "later"
+			elseif gate == "level" then
 				level = math.min(level or pickup.requiredLevel, pickup.requiredLevel)
-			else
-				later = true
+			elseif gate then
+				single[gate] = true
 			end
 		end
 	end
-	local reason = now.skill and "skill" or now.standing and "standing" or now.earlier and "earlier"
+	local reason = single.skill and "skill" or single.standing and "standing" or single.earlier and "earlier"
 	if reason then
 		return reason
 	elseif level then
 		return "level", level
 	end
-	return later and "later" or "none"
+	return several or "none"
 end
 
 -- Why the page has no row at all: the first of these that holds. The log's commissions come first, since the player

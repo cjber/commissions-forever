@@ -30,6 +30,8 @@ L["Commissions opens in the Professions window. Open it from your spellbook."] =
 L["Commissions opens when combat ends."] = "Commissions откроется после боя."
 L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
 	"Пока недоступные заказы скрыты. Для каждого нужен более высокий уровень и что-то ещё, например предшествующее задание или репутация."
+L["Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."] =
+	"Пока недоступные заказы скрыты. Для каждого нужно больше одного шага, например предшествующее задание и репутация."
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
 	"Пока недоступные заказы скрыты. Выполните предшествующие задания, чтобы открыть их."
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =

@@ -44,6 +44,7 @@ local EMPTY_REASONS = {
 	skill = L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."],
 	standing = L["Commissions you cannot take yet are hidden. Raise your reputation to open more."],
 	later = L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."], -- luacheck: ignore 631
+	combined = L["Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."], -- luacheck: ignore 631
 	earlier = L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."],
 	none = L["No commission is open to this character. Turn-in materials in your bags show here."],
 }
