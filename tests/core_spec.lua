@@ -166,6 +166,37 @@ standings[1] = { exalted = false }
 assert(Route({ { questID = 7, npcIDs = { 7 } } }) and #sent == 2, "a faction below Exalted keeps both")
 pickups, rewards, standings = nil, {}, {}
 
+-- With no row on the page, the first thing that holds is the reason it names (cjber/commissions-forever#515).
+local locked
+ns.Questie.Pickups = function()
+	return pickups, locked
+end
+local function Empty(list, want, level, name)
+	commissions = list
+	local reason, at = ns.EmptyReason()
+	assert(reason == want and at == level, name .. ": got " .. tostring(reason) .. " " .. tostring(at))
+end
+Empty(nil, "unclassified", nil, "QuestieDB cannot classify a quest in the log")
+Empty({ { questID = 7 } }, "noItems", nil, "a commission in the log with no item")
+rewards[7], standings[1] = { { factionID = 1, amount = 10 } }, { exalted = true }
+Empty({ { questID = 7 } }, "exalted", nil, "an Exalted commission in the log")
+Empty({}, "scanning", nil, "the pickup walk still running")
+pickups, locked = { { questID = 7 } }, {}
+Empty({}, "pickupExalted", nil, "only Exalted pickups")
+standings[1] = nil
+Empty({}, "pickupNoItems", nil, "a pickup with no item")
+pickups, locked = {}, { level = 30, skill = true, standing = true, earlier = true }
+Empty({}, "level", 30, "a level comes first")
+locked.level = nil
+Empty({}, "skill", nil, "then a profession rank")
+locked.skill = nil
+Empty({}, "standing", nil, "then reputation")
+locked.standing = nil
+Empty({}, "earlier", nil, "then an earlier quest")
+locked.earlier = nil
+Empty({}, "none", nil, "nothing to unlock")
+pickups, rewards, standings = nil, {}, {}
+
 -- Every refresh tells the API's hub that the rows may have changed; the hub compares them itself.
 local announced
 ns.APIChanged = function(kind)

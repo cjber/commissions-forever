@@ -28,8 +28,18 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions открывается в окне профессий. Откройте его из книги заклинаний."
 L["Commissions opens when combat ends."] = "Commissions откроется после боя."
+L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
+	"Пока недоступные заказы скрыты. Выполните предшествующие задания, чтобы открыть их."
+L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =
+	"Пока недоступные заказы скрыты. Повысьте навык профессии, чтобы открыть больше."
+L["Commissions you cannot take yet are hidden. Raise your reputation to open more."] =
+	"Пока недоступные заказы скрыты. Повысьте репутацию, чтобы открыть больше."
+L["Commissions you cannot take yet are hidden. The next one opens at level %d."] =
+	"Пока недоступные заказы скрыты. Следующий откроется на %d-м уровне."
 L["Every commission in your log is for a faction you have at Exalted."] =
 	"Все заказы в вашем журнале относятся к фракциям, с которыми у вас уже Превознесение."
+L["Every commission you can pick up is for a faction you have at Exalted."] =
+	"Все заказы, которые вы можете взять, относятся к фракциям, с которыми у вас уже Превознесение."
 L["Hand-ins to a faction you have at Exalted give nothing, so they are left out."] =
 	"Сдача предметов фракции, с которой у вас Превознесение, ничего не даёт, поэтому они не учитываются."
 L["Handing this in gives %s."] = "За сдачу вы получите: %s."
@@ -45,9 +55,12 @@ L["Material"] = "Материал"
 L["Need"] = "Нужно"
 L["Need shows once the quest is in your log, because only the log says how many it asks."] =
 	"Количество «Нужно» появляется, когда задание в журнале, ведь только журнал показывает, сколько требуется."
+L["No commission is open to this character. Turn-in materials in your bags show here."] =
+	"Этому персонажу не доступен ни один заказ. Материалы для сдачи из ваших сумок отображаются здесь."
+L["No material or turn-in matches your search. Clear it to see every row."] =
+	"Ни один материал или сдача не подходит под поиск. Очистите его, чтобы увидеть все строки."
 L["No quest in your log is a commission. Accept one, then try again."] =
 	"Ни одно задание в вашем журнале не является заказом. Возьмите одно и повторите."
-L["No tracked materials found"] = "Отслеживаемые материалы не найдены"
 L["Not picked up yet"] = "Ещё не взято"
 L["Not picked up yet. Get it from %s."] = "Ещё не взято. Получите его у: %s."
 L["Not picked up yet. QuestieDB does not know who gives it."] =
@@ -58,9 +71,15 @@ L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB.
 	"QuestieDB не может определить, какие из ваших заданий являются заказами. Обновите QuestieDB."
 L["QuestieDB does not know where your commissions are handed in."] =
 	"QuestieDB не знает, где сдаются ваши заказы."
+L["QuestieDB's quests are still being read. Commissions show here when it finishes."] =
+	"QuestieDB ещё читает задания. Заказы появятся здесь, когда он закончит."
 L["QuestieDB's quests are still being read. Try again in a moment."] =
 	"Задания QuestieDB ещё считываются. Повторите через мгновение."
 L["Shortest Path Forever could not start the route."] =
 	"Shortest Path Forever не удалось начать маршрут."
+L["The commissions you can pick up need no materials. Press Open turn-in route to get them."] =
+	"Для доступных вам заказов не нужны материалы. Нажмите «Открыть маршрут сдачи», чтобы взять их."
 L["Turn-in"] = "Сдача"
 L["Turn-ins recorded on this character: %d"] = "Сдач записано на этом персонаже: %d"
+L["Your commissions need no materials. Press Open turn-in route to hand them in."] =
+	"Для ваших заказов не нужны материалы. Нажмите «Открыть маршрут сдачи», чтобы сдать их."

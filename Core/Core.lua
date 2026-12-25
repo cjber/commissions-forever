@@ -84,6 +84,11 @@ function ns.Toggle()
 	end
 end
 
+-- Whether a hand-in still earns reputation: false once its faction is Exalted.
+local function IsOpen(context, questID)
+	return (select(2, ns.Model.QuestReputation(context, questID)))
+end
+
 -- Every commission in the log sends its finishers as one route, whatever its objectives: a kill or briefing
 -- assignment has no item row and still has someone to hand in to. The givers of the commissions not yet picked up join
 -- it. A commission whose every rewarded faction is Exalted gives nothing, so it is left out. A route that cannot
@@ -116,13 +121,13 @@ function ns.NavigateActiveAssignments()
 	end
 	local context = ModelContext()
 	for _, commission in ipairs(commissions) do
-		if select(2, ns.Model.QuestReputation(context, commission.questID)) then
+		if IsOpen(context, commission.questID) then
 			AddStops(commission.npcIDs)
 		end
 	end
 	local pickups = ns.Questie.Pickups(RefreshWhenScanned)
 	for _, pickup in ipairs(pickups or {}) do
-		if select(2, ns.Model.QuestReputation(context, pickup.questID)) then
+		if IsOpen(context, pickup.questID) then
 			AddStops(pickup.giverIDs)
 		end
 	end
@@ -142,6 +147,41 @@ function ns.NavigateActiveAssignments()
 		return false, "declined"
 	end
 	return true
+end
+
+-- Why the page has no row at all: the first of these that holds. The log's commissions come first, since the player
+-- already has them, then what an NPC would give now, then the nearest gate on the rest. Not asked without QuestieDB,
+-- which the page's own notice covers.
+---@return string reason a key of UI/Window.lua's EMPTY_REASONS
+---@return integer? level the level the next commission opens at, with "level"
+function ns.EmptyReason()
+	local commissions = ns.Questie.ActiveCommissions()
+	if not commissions then
+		return "unclassified"
+	end
+	local context = ModelContext()
+	local function AnyOpen(list)
+		for _, quest in ipairs(list) do
+			if IsOpen(context, quest.questID) then
+				return true
+			end
+		end
+		return false
+	end
+	if #commissions > 0 then
+		return AnyOpen(commissions) and "noItems" or "exalted"
+	end
+	local pickups, locked = ns.Questie.Pickups(RefreshWhenScanned)
+	if not pickups then
+		return "scanning"
+	end
+	if #pickups > 0 then
+		return AnyOpen(pickups) and "pickupNoItems" or "pickupExalted"
+	end
+	if locked.level then
+		return "level", locked.level
+	end
+	return locked.skill and "skill" or locked.standing and "standing" or locked.earlier and "earlier" or "none"
 end
 
 local started = false

@@ -747,36 +747,43 @@ local function Completed(questID)
 	return flagged(questID) == true
 end
 
--- Whether the player's own state rules a pickup out. Every gate the client cannot answer lets the quest stay.
+-- Why the player's own state rules a pickup out: "never" for what progress cannot change (or a quest already in the
+-- log), else the gate still to clear. nil when nothing does; every gate the client cannot answer lets the quest stay.
 ---@param pickup CommissionsPickup
 ---@param player {level: integer, race: integer?, class: integer?}
----@return boolean
+---@return "never"|"level"|"standing"|"skill"|"earlier"?
 local function RuledOut(pickup, player)
 	if C_QuestLog.IsOnQuest(pickup.questID) then
-		return true
+		return "never"
 	end
-	if
-		player.level < pickup.requiredLevel or (pickup.requiredMaxLevel > 0 and player.level > pickup.requiredMaxLevel)
-	then
-		return true
+	if pickup.requiredMaxLevel > 0 and player.level > pickup.requiredMaxLevel then
+		return "never"
 	end
 	if player.race and pickup.requiredRaces > 0 and bit.band(pickup.requiredRaces, player.race) == 0 then
-		return true
+		return "never"
 	end
 	if player.class and pickup.requiredClasses > 0 and bit.band(pickup.requiredClasses, player.class) == 0 then
-		return true
-	end
-	local minStanding = pickup.minRep and ns.Reputation.Standing(pickup.minRep.factionID)
-	if minStanding and minStanding.value < pickup.minRep.value then
-		return true
+		return "never"
 	end
 	local maxStanding = pickup.maxRep and ns.Reputation.Standing(pickup.maxRep.factionID)
 	if maxStanding and maxStanding.value >= pickup.maxRep.value then
-		return true
+		return "never"
+	end
+	for _, id in ipairs(pickup.exclusive) do
+		if Completed(id) or C_QuestLog.IsOnQuest(id) then
+			return "never"
+		end
+	end
+	if player.level < pickup.requiredLevel then
+		return "level"
+	end
+	local minStanding = pickup.minRep and ns.Reputation.Standing(pickup.minRep.factionID)
+	if minStanding and minStanding.value < pickup.minRep.value then
+		return "standing"
 	end
 	local rank = pickup.skill and SkillRank(pickup.skill.skillID)
 	if rank and rank < pickup.skill.rank then
-		return true
+		return "skill"
 	end
 	if #pickup.preSingle > 0 then
 		local any, answered = false, false
@@ -786,27 +793,23 @@ local function RuledOut(pickup, player)
 			any = any or done == true
 		end
 		if answered and not any then
-			return true
+			return "earlier"
 		end
 	end
 	for _, id in ipairs(pickup.preGroup) do
 		if Completed(id) == false then
-			return true
+			return "earlier"
 		end
 	end
-	for _, id in ipairs(pickup.exclusive) do
-		if Completed(id) or C_QuestLog.IsOnQuest(id) then
-			return true
-		end
-	end
-	return false
+	return nil
 end
 
 -- The commissions the player could pick up now: repeatables an NPC starts that are not in the log, within the
 -- character's level, race and class, with the profession rank, reputation and quest history QuestieDB lists for them.
--- nil while the first scan is running. A gate the client cannot answer never removes a quest.
+-- nil while the first scan is running. A gate the client cannot answer never removes a quest. The second value holds
+-- the gates still to clear on the others, with the lowest level any of them opens at.
 ---@param onReady fun()? runs when the first scan finishes
----@return CommissionsPickup[]?
+---@return CommissionsPickup[]?, {level: integer?, standing: true?, skill: true?, earlier: true?}?
 function Questie.Pickups(onReady)
 	local all = AllPickups(onReady)
 	local db = Library()
@@ -819,13 +822,18 @@ function Questie.Pickups(onReady)
 		race = RaceMask(db),
 		class = type(classID) == "number" and 2 ^ (classID - 1) or nil,
 	}
-	local available = {}
+	local available, locked = {}, {}
 	for _, pickup in ipairs(all) do
-		if not RuledOut(pickup, player) then
+		local gate = RuledOut(pickup, player)
+		if not gate then
 			available[#available + 1] = pickup
+		elseif gate == "level" then
+			locked.level = math.min(locked.level or pickup.requiredLevel, pickup.requiredLevel)
+		elseif gate ~= "never" then
+			locked[gate] = true
 		end
 	end
-	return available
+	return available, locked
 end
 
 -- A quest's commission category, false for a quest that is not a commission, or nil when QuestieDB cannot answer
