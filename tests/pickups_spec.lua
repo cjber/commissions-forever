@@ -316,6 +316,10 @@ assert(locked.level == 60 and locked.standing and not locked.skill and not locke
 assert(Locked("level", 50).level == 50, "the lowest level among them")
 assert(Locked("skill", { 164, 200 }).skill, "a profession rank still to reach")
 assert(Locked("preGroup", { 60 }).earlier, "an earlier quest still to finish")
+quests[100].level = 50
+local unlearned = Locked("skill", { 197, 1 })
+assert(unlearned.level == 60 and not unlearned.skill, "another profession's quest is no gate to wait out")
+quests[100].level = 40
 
 -- A slice that fails settles what the walk found, so it never stays running, and the error reaches the journal.
 local clock = rawget(_G, "debugprofilestop")

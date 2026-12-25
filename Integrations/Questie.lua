@@ -774,6 +774,11 @@ local function RuledOut(pickup, player)
 			return "never"
 		end
 	end
+	-- Another profession's quest is no gate to wait out: it must not stand in front of the player's own.
+	local rank = pickup.skill and SkillRank(pickup.skill.skillID)
+	if rank == 0 then
+		return "never"
+	end
 	if player.level < pickup.requiredLevel then
 		return "level"
 	end
@@ -781,7 +786,6 @@ local function RuledOut(pickup, player)
 	if minStanding and minStanding.value < pickup.minRep.value then
 		return "standing"
 	end
-	local rank = pickup.skill and SkillRank(pickup.skill.skillID)
 	if rank and rank < pickup.skill.rank then
 		return "skill"
 	end
