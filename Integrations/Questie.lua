@@ -297,12 +297,12 @@ local function EachLogQuest(visit)
 end
 
 -- Every commission in the log with its finishers, whatever its objectives: kills and briefings have no item row in
--- ActiveObjectives and still have someone to hand in to. nil when QuestieDB cannot classify a quest in the log, so
--- an unanswered quest never reads as "not a commission".
+-- ActiveObjectives and still have someone to hand in to. nil when QuestieDB cannot read its quest fields or classify
+-- a quest in the log, so an unanswered quest never reads as "not a commission".
 ---@return {questID: integer, npcIDs: integer[]}[]?
 function Questie.ActiveCommissions()
 	local rows, unknown = {}, false
-	EachLogQuest(function(info, quest)
+	local read = EachLogQuest(function(info, quest)
 		local category = Questie.Category(info.questID)
 		if category == nil then
 			unknown = true
@@ -310,7 +310,7 @@ function Questie.ActiveCommissions()
 			rows[#rows + 1] = { questID = info.questID, npcIDs = Finishers(quest.finishers) }
 		end
 	end)
-	return not unknown and rows or nil
+	return read and not unknown and rows or nil
 end
 
 ---@return table[] rows active quest item objectives and finisher NPC IDs
@@ -514,6 +514,17 @@ end
 ---@field preSingle integer[] quests of which one must be completed
 ---@field preGroup integer[] quests that must all be completed
 ---@field exclusive integer[] quests that, completed or in the log, rule it out
+
+---@class CommissionsGates
+---@field level true?
+---@field standing true?
+---@field skill true?
+---@field earlier true?
+
+---@class CommissionsLockedPickup
+---@field questID integer
+---@field requiredLevel integer
+---@field gates CommissionsGates
 
 -- Each quest ID is read for three small fields until the scan has seen them all. A slice stops at this many
 -- milliseconds, inside WFA-13's frame budget, and the next one runs on the following frame.
@@ -747,36 +758,49 @@ local function Completed(questID)
 	return flagged(questID) == true
 end
 
--- Whether the player's own state rules a pickup out. Every gate the client cannot answer lets the quest stay.
+-- What the player's own state puts between them and a pickup: "never" for what progress cannot change (or a quest
+-- already in the log), else every gate still to clear, empty when there is none. Every gate the client cannot answer
+-- lets the quest stay.
 ---@param pickup CommissionsPickup
 ---@param player {level: integer, race: integer?, class: integer?}
----@return boolean
-local function RuledOut(pickup, player)
+---@return "never"|CommissionsGates
+local function Gates(pickup, player)
 	if C_QuestLog.IsOnQuest(pickup.questID) then
-		return true
+		return "never"
 	end
-	if
-		player.level < pickup.requiredLevel or (pickup.requiredMaxLevel > 0 and player.level > pickup.requiredMaxLevel)
-	then
-		return true
+	if pickup.requiredMaxLevel > 0 and player.level > pickup.requiredMaxLevel then
+		return "never"
 	end
 	if player.race and pickup.requiredRaces > 0 and bit.band(pickup.requiredRaces, player.race) == 0 then
-		return true
+		return "never"
 	end
 	if player.class and pickup.requiredClasses > 0 and bit.band(pickup.requiredClasses, player.class) == 0 then
-		return true
-	end
-	local minStanding = pickup.minRep and ns.Reputation.Standing(pickup.minRep.factionID)
-	if minStanding and minStanding.value < pickup.minRep.value then
-		return true
+		return "never"
 	end
 	local maxStanding = pickup.maxRep and ns.Reputation.Standing(pickup.maxRep.factionID)
 	if maxStanding and maxStanding.value >= pickup.maxRep.value then
-		return true
+		return "never"
 	end
+	for _, id in ipairs(pickup.exclusive) do
+		if Completed(id) or C_QuestLog.IsOnQuest(id) then
+			return "never"
+		end
+	end
+	-- Another profession's quest is no gate to wait out: it must not stand in front of the player's own.
 	local rank = pickup.skill and SkillRank(pickup.skill.skillID)
+	if rank == 0 then
+		return "never"
+	end
+	local gates = {} ---@type CommissionsGates
+	if player.level < pickup.requiredLevel then
+		gates.level = true
+	end
+	local minStanding = pickup.minRep and ns.Reputation.Standing(pickup.minRep.factionID)
+	if minStanding and minStanding.value < pickup.minRep.value then
+		gates.standing = true
+	end
 	if rank and rank < pickup.skill.rank then
-		return true
+		gates.skill = true
 	end
 	if #pickup.preSingle > 0 then
 		local any, answered = false, false
@@ -786,27 +810,23 @@ local function RuledOut(pickup, player)
 			any = any or done == true
 		end
 		if answered and not any then
-			return true
+			gates.earlier = true
 		end
 	end
 	for _, id in ipairs(pickup.preGroup) do
 		if Completed(id) == false then
-			return true
+			gates.earlier = true
 		end
 	end
-	for _, id in ipairs(pickup.exclusive) do
-		if Completed(id) or C_QuestLog.IsOnQuest(id) then
-			return true
-		end
-	end
-	return false
+	return gates
 end
 
 -- The commissions the player could pick up now: repeatables an NPC starts that are not in the log, within the
 -- character's level, race and class, with the profession rank, reputation and quest history QuestieDB lists for them.
--- nil while the first scan is running. A gate the client cannot answer never removes a quest.
+-- nil while the first scan is running. A gate the client cannot answer never removes a quest. The second value holds
+-- the others that progress can still open, each with its gates to clear.
 ---@param onReady fun()? runs when the first scan finishes
----@return CommissionsPickup[]?
+---@return CommissionsPickup[]?, CommissionsLockedPickup[]?
 function Questie.Pickups(onReady)
 	local all = AllPickups(onReady)
 	local db = Library()
@@ -819,13 +839,18 @@ function Questie.Pickups(onReady)
 		race = RaceMask(db),
 		class = type(classID) == "number" and 2 ^ (classID - 1) or nil,
 	}
-	local available = {}
+	local available, locked = {}, {}
 	for _, pickup in ipairs(all) do
-		if not RuledOut(pickup, player) then
-			available[#available + 1] = pickup
+		local gates = Gates(pickup, player)
+		if type(gates) == "table" then
+			if next(gates) then
+				locked[#locked + 1] = { questID = pickup.questID, requiredLevel = pickup.requiredLevel, gates = gates }
+			else
+				available[#available + 1] = pickup
+			end
 		end
 	end
-	return available
+	return available, locked
 end
 
 -- A quest's commission category, false for a quest that is not a commission, or nil when QuestieDB cannot answer

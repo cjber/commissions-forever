@@ -293,6 +293,45 @@ inLog[52] = nil
 skillLines = { { isHeader = true, isCollapsed = true } }
 Gate("skill", { 164, 200 }, true, "a collapsed header hides the lines, so the quest stays")
 
+-- What the others still need: each with every gate it has yet to clear, never one progress cannot clear.
+local function Locked(field, value)
+	local was = quests[100][field]
+	quests[100][field] = value
+	local fresh = { TurnIns = TURN_INS, Reputation = ns.Reputation, core = ns.core }
+	assert(loadfile("Integrations/Questie.lua"))("CommissionsForever", fresh)
+	fresh.Questie.Pickups()
+	while #timers > 0 do
+		table.remove(timers)()
+	end
+	local _, locked = fresh.Questie.Pickups()
+	quests[100][field] = was
+	local gates = {}
+	for _, pickup in ipairs(locked) do
+		local names = {}
+		for gate in pairs(pickup.gates) do
+			names[#names + 1] = gate
+		end
+		table.sort(names)
+		gates[pickup.questID] = table.concat(names, " ")
+	end
+	return gates, locked
+end
+skillLines = { { skillID = 164, rank = 150 } }
+completed[60] = nil
+-- 105 opens at 60 and 107 needs Honored; 106 is another race.
+local gates, list = Locked("name", "Dark Iron Ore")
+assert(gates[105] == "level" and gates[107] == "standing" and not gates[106], "the gates still to clear")
+for _, pickup in ipairs(list) do
+	assert(pickup.questID ~= 105 or pickup.requiredLevel == 60, "a locked pickup keeps its level")
+end
+assert(Locked("preGroup", { 60 })[100] == "earlier", "an earlier quest still to finish")
+quests[100].level = 50
+assert(Locked("preGroup", { 60 })[100] == "earlier level", "a level does not hide the gate behind it")
+assert(Locked("skill", { 164, 200 })[100] == "level skill", "a profession rank behind a level")
+assert(Locked("minRep", { 59, 9000 })[100] == "level standing", "a standing behind a level")
+assert(Locked("skill", { 197, 1 })[100] == nil, "another profession's quest is no gate to wait out")
+quests[100].level = 40
+
 -- A slice that fails settles what the walk found, so it never stays running, and the error reaches the journal.
 local clock = rawget(_G, "debugprofilestop")
 rawset(_G, "debugprofilestop", function()

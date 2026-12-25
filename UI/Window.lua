@@ -32,6 +32,37 @@ local ROUTE_REASONS = {
 	declined = L["Shortest Path Forever could not start the route."],
 }
 
+-- The empty page's line for each ns.Empty reason: why there is no row, and what would make one.
+local EMPTY_REASONS = {
+	unclassified = ROUTE_REASONS.unclassified,
+	exalted = ROUTE_REASONS.exalted,
+	noItems = L["Nothing to gather for your commissions. Press Open turn-in route to hand them in."],
+	scanning = L["QuestieDB's quests are still being read. Commissions show here when it finishes."],
+	pickupExalted = L["Every commission you can pick up is for a faction you have at Exalted."],
+	pickupNoItems = L["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."],
+	level = L["Commissions you cannot take yet are hidden. The next one opens at level %d."],
+	skill = L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."],
+	standing = L["Commissions you cannot take yet are hidden. Raise your reputation to open more."],
+	later = L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."], -- luacheck: ignore 631
+	combined = L["Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."], -- luacheck: ignore 631
+	earlier = L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."],
+	none = L["No commission is open to this character. Turn-in materials in your bags show here."],
+}
+
+-- What the empty page says. nil without a reason: without QuestieDB the notice above the list already says what to do.
+---@return string?
+local function EmptyText()
+	if #(ns.Rows or {}) > 0 then
+		return L["No material or turn-in matches your search. Clear it to see every row."]
+	end
+	local empty = ns.Empty
+	if not empty then
+		return nil
+	end
+	local text = EMPTY_REASONS[empty.reason]
+	return empty.level and text:format(empty.level) or text
+end
+
 local function IsTrackedItem(itemID)
 	for _, row in ipairs(ns.Rows or {}) do
 		if row.itemID == itemID then
@@ -252,7 +283,9 @@ function Window.Refresh()
 		end
 	end
 	Window.list:SetHeight(math.max(1, shown * ROW_HEIGHT))
-	Window.empty:SetShown(shown == 0)
+	local empty = shown == 0 and EmptyText() or nil
+	Window.empty:SetText(empty or "")
+	Window.empty:SetShown(empty ~= nil)
 	-- The last press's reason describes the log and bags before this refresh, so it goes with them.
 	Window.routeStatus:Hide()
 	Window.notice:SetShown(not ns.Questie.Available())
@@ -319,7 +352,7 @@ local function Attach()
 	Window.scroll:SetScrollChild(Window.list)
 	Window.rows = {}
 	Window.empty = Text(inset, "GameFontDisableSmall", 12, -42, 560)
-	Window.empty:SetText(L["No tracked materials found"])
+	Window.empty:SetWordWrap(true)
 	local route = CreateFrame("Button", nil, page, "SharedButtonSmallTemplate")
 	route:SetSize(190, 24)
 	route:SetPoint("BOTTOMRIGHT", -14, 10)

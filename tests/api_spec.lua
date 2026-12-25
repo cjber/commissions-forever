@@ -116,6 +116,9 @@ local ns = {
 			objectiveScans = objectiveScans + 1
 			return objectives, questieAvailable, waitingNames
 		end,
+		ActiveCommissions = function()
+			return {}
+		end,
 		CommissionCategory = function(questID)
 			return categories[questID]
 		end,

@@ -26,8 +26,22 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions se abre en la ventana de Profesiones. Ábrela desde tu libro de hechizos."
 L["Commissions opens when combat ends."] = "Commissions se abre cuando termina el combate."
+L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
+	"Los encargos que aún no puedes aceptar están ocultos. Cada uno requiere un nivel más alto y algo más, como una misión previa o reputación."
+L["Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."] =
+	"Los encargos que aún no puedes aceptar están ocultos. Cada uno requiere más de un paso, como una misión previa y reputación."
+L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
+	"Los encargos que aún no puedes aceptar están ocultos. Completa sus misiones previas para abrirlos."
+L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =
+	"Los encargos que aún no puedes aceptar están ocultos. Sube tu habilidad de profesión para abrir más."
+L["Commissions you cannot take yet are hidden. Raise your reputation to open more."] =
+	"Los encargos que aún no puedes aceptar están ocultos. Sube tu reputación para abrir más."
+L["Commissions you cannot take yet are hidden. The next one opens at level %d."] =
+	"Los encargos que aún no puedes aceptar están ocultos. El siguiente se abre en el nivel %d."
 L["Every commission in your log is for a faction you have at Exalted."] =
 	"Todos los encargos de tu registro son de una facción con la que eres Exaltado."
+L["Every commission you can pick up is for a faction you have at Exalted."] =
+	"Todos los encargos que puedes aceptar son de facciones con las que eres Exaltado."
 L["Hand-ins to a faction you have at Exalted give nothing, so they are left out."] =
 	"Las entregas a una facción con la que eres Exaltado no dan nada, así que se omiten."
 L["Handing this in gives %s."] = "Entregar esto da %s."
@@ -42,9 +56,12 @@ L["Material"] = "Material"
 L["Need"] = "Necesitas"
 L["Need shows once the quest is in your log, because only the log says how many it asks."] =
 	"Necesitas aparece cuando la misión está en tu registro, porque solo el registro indica cuántos pide."
+L["No commission is open to this character. Turn-in materials in your bags show here."] =
+	"No hay ningún encargo disponible para este personaje. Los materiales de entrega de tus bolsas aparecen aquí."
+L["No material or turn-in matches your search. Clear it to see every row."] =
+	"Ningún material ni entrega coincide con tu búsqueda. Bórrala para ver todas las filas."
 L["No quest in your log is a commission. Accept one, then try again."] =
 	"Ninguna misión de tu registro es un encargo. Acepta uno e inténtalo de nuevo."
-L["No tracked materials found"] = "No se encontraron materiales rastreados"
 L["Not picked up yet"] = "Aún sin recoger"
 L["Not picked up yet. Get it from %s."] = "Aún sin recoger. Consíguelo con %s."
 L["Not picked up yet. QuestieDB does not know who gives it."] = "Aún sin recoger. QuestieDB no sabe quién lo da."
@@ -54,8 +71,14 @@ L["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB.
 	"QuestieDB no puede saber cuáles de tus misiones son encargos. Actualiza QuestieDB."
 L["QuestieDB does not know where your commissions are handed in."] =
 	"QuestieDB no sabe dónde se entregan tus encargos."
+L["QuestieDB's quests are still being read. Commissions show here when it finishes."] =
+	"QuestieDB todavía está leyendo sus misiones. Los encargos aparecerán aquí cuando termine."
 L["QuestieDB's quests are still being read. Try again in a moment."] =
 	"Aún se están leyendo las misiones de QuestieDB. Inténtalo de nuevo en un momento."
 L["Shortest Path Forever could not start the route."] = "Shortest Path Forever no pudo iniciar la ruta."
+L["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."] =
+	"No hay nada que reunir para los encargos que puedes aceptar. Pulsa «Abrir ruta de entregas» para recogerlos."
 L["Turn-in"] = "Entrega"
 L["Turn-ins recorded on this character: %d"] = "Entregas registradas en este personaje: %d"
+L["Nothing to gather for your commissions. Press Open turn-in route to hand them in."] =
+	"No hay nada que reunir para tus encargos. Pulsa «Abrir ruta de entregas» para entregarlos."

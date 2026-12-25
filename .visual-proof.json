@@ -1,26 +1,37 @@
 {
-  "input_digest": "11a8ce8ae3b5eb9b2a71d6a42fee831e9d7f5042526952a7e16fcad5b0e805db",
-  "runtime_sha256": "11a8ce8ae3b5eb9b2a71d6a42fee831e9d7f5042526952a7e16fcad5b0e805db",
-  "candidate": "240674992f9c1dfab56f535cce9ecbe023ec3964b155a1bd6cc78cdc8da64275",
-  "client_build": "1.60.1.71542 (Interface 16001)",
+  "input_digest": "b959efe803b858fa2e706f955f5fe1a54a57298cd8c96c974995578c07c575bb",
+  "runtime_sha256": "b959efe803b858fa2e706f955f5fe1a54a57298cd8c96c974995578c07c575bb",
+  "candidate": "72a41e8ba826052368f714742d6443a18e7b6678e1ab61439e67dfed12e90e45",
+  "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "c2adb83ffa1dcef548d1262ed5aa42b28e0ea70b",
+  "source_commit": "41faf44a15d8790f97ed519eb0f3810f87f3948f",
   "flows": [
     {
-      "name": "command",
+      "name": "empty-page",
       "steps": [
-        "/commissions"
+        "sha256:903ad4c3ec8eb6fea11fdbeb920d0de1c36eabe48bb5169f3073a35b7a84348e empty-page.lua"
+      ],
+      "inputs": [
+        {
+          "click": [
+            960,
+            402
+          ]
+        }
       ],
       "result": "pass"
     },
     {
-      "name": "window",
+      "name": "empty-page-search",
       "steps": [
-        "sha256:1415e5e2883a7db4a51fd0dc12a24a592f9c39249ba43db913af6ff6e396f450 cm-page.lua"
+        "sha256:6d1d604f74d133bfc01e2757dfd05a0005ade75bc5c0296e9df807c3959fb0f1 empty-page-search.lua"
       ],
       "inputs": [
         {
-          "type": "/cast Cooking"
+          "click": [
+            960,
+            402
+          ]
         }
       ],
       "result": "pass"
@@ -28,12 +39,12 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/5ded3f42dd7f6de42f1865121da76631/raw/2c8a3bef71be10ad013877857fd5a7d4a83a63a9/1-command.png",
-      "sha256": "855cfe7a11c246da7ff464d7052cbb274880c6190d9833386df67828cab155a7"
+      "url": "https://gist.githubusercontent.com/cjber/0d00dc24c5989bb8d6e16c725cc60091/raw/2504ca4abd3cc66b06a3b984564302810490bf9e/1-empty-page.png",
+      "sha256": "0dccaa3d70431da43d59a0586156b4e598f255cf0f19d4a020339ed43d775cb1"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/5ded3f42dd7f6de42f1865121da76631/raw/2c8a3bef71be10ad013877857fd5a7d4a83a63a9/2-window.png",
-      "sha256": "4858c4f71d72c52b7b4e4aad43e90c35fa51f750c40137c94ef63052e3593e23"
+      "url": "https://gist.githubusercontent.com/cjber/0d00dc24c5989bb8d6e16c725cc60091/raw/2504ca4abd3cc66b06a3b984564302810490bf9e/2-empty-page-search.png",
+      "sha256": "da3826ee9d67b31653afeed0f56f4c4da60bdd67c8e5c32e8ba22ea9f31d90cc"
     }
   ]
 }

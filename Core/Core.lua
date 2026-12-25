@@ -28,11 +28,14 @@ local function ItemCount(itemID)
 	return C_Item.GetItemCount(itemID) or 0
 end
 
--- True once a scan read QuestieDB's quest fields: a bag change cannot change the quest log, so it reuses that scan and
--- only recounts the bags. A scan that could not read them settles nothing, so the next refresh scans again until it
--- can, and a scan from a library since replaced is not reused either.
+-- True once a scan read QuestieDB's quest fields and classified the log: a bag change cannot change the quest log, so
+-- it reuses that scan and only recounts the bags. A scan that could not settles nothing, so the next refresh scans
+-- again until it can, and a scan from a library since replaced is not reused either.
 local objectivesScanned = false
 local scannedGeneration ---@type integer?
+-- The log's commissions from the same scan as ns.ActiveObjectives, so the empty page never reads a later log than the
+-- rows. nil when QuestieDB could not classify it.
+local scannedCommissions ---@type {questID: integer, npcIDs: integer[]}[]?
 -- Objective items whose names had not cached at the last scan: the scan matches objectives by name, so a name
 -- arriving for one of them rescans.
 local waitingNames = {} ---@type table<integer, true>
@@ -60,17 +63,97 @@ local function ModelContext(pickups)
 	}
 end
 
+-- Whether a hand-in still earns reputation: false once its faction is Exalted.
+local function IsOpen(context, questID)
+	return (select(2, ns.Model.QuestReputation(context, questID)))
+end
+
+-- The step that opens one of the locked commissions still worth taking. A step is named only for a commission that
+-- nothing else holds back, so taking it does open one; a step the player can take now comes before a level.
+---@param context CommissionsModelContext
+---@param locked CommissionsLockedPickup[]
+---@return string reason
+---@return integer? level
+local function LockedReason(context, locked)
+	local single, level, several = {}, nil, nil
+	for _, pickup in ipairs(locked) do
+		if IsOpen(context, pickup.questID) then
+			local gates = pickup.gates
+			local gate = next(gates)
+			if next(gates, gate) then
+				several = (several == "combined" or not gates.level) and "combined" or "later"
+			elseif gate == "level" then
+				level = math.min(level or pickup.requiredLevel, pickup.requiredLevel)
+			elseif gate then
+				single[gate] = true
+			end
+		end
+	end
+	local reason = single.skill and "skill" or single.standing and "standing" or single.earlier and "earlier"
+	if reason then
+		return reason
+	elseif level then
+		return "level", level
+	end
+	return several or "none"
+end
+
+-- Why the page has no row at all: the first of these that holds. The log's commissions come first, since the player
+-- already has them, then what an NPC would give now, then a step towards the rest. A commission for an Exalted faction
+-- never shows, so it opens nothing.
+---@param pickups CommissionsPickup[]?
+---@param locked CommissionsLockedPickup[]?
+---@return string reason a key of UI/Window.lua's EMPTY_REASONS
+---@return integer? level the level a commission opens at, with "level"
+local function EmptyReason(pickups, locked)
+	local commissions = scannedCommissions
+	if not commissions then
+		return "unclassified"
+	end
+	local context = ModelContext()
+	local function AnyOpen(list)
+		for _, quest in ipairs(list) do
+			if IsOpen(context, quest.questID) then
+				return true
+			end
+		end
+		return false
+	end
+	if #commissions > 0 then
+		return AnyOpen(commissions) and "noItems" or "exalted"
+	end
+	if not pickups then
+		return "scanning"
+	end
+	if AnyOpen(pickups) then
+		return "pickupNoItems"
+	end
+	local reason, level = LockedReason(context, locked or {})
+	if reason == "none" and #pickups > 0 then
+		return "pickupExalted"
+	end
+	return reason, level
+end
+
 ---@param scanObjectives boolean? true when the quest log or the item names it matches on may have changed
 function ns.Refresh(scanObjectives)
 	local generation = ns.Questie.Generation and ns.Questie.Generation()
 	if scanObjectives or not objectivesScanned or generation ~= scannedGeneration then
 		local read, waiting
 		ns.ActiveObjectives, read, waiting = ns.Questie.ActiveObjectives()
-		objectivesScanned, waitingNames = read == true, waiting or {}
+		scannedCommissions = ns.Questie.ActiveCommissions()
+		objectivesScanned, waitingNames = read == true and scannedCommissions ~= nil, waiting or {}
 		scannedGeneration = generation
 	end
-	local pickups = ns.Questie.Pickups(RefreshWhenScanned)
+	local pickups, locked = ns.Questie.Pickups(RefreshWhenScanned)
 	ns.Rows = ns.Model.Inventory(ItemCount, ns.ActiveObjectives, ModelContext(pickups))
+	-- Why the page has no row, read with the rows so it never describes a later state than they do. Without QuestieDB
+	-- the page's own notice covers it.
+	ns.Empty = nil
+	if #ns.Rows == 0 and ns.Questie.Available() then
+		local reason, level = EmptyReason(pickups, locked)
+		ns.Empty = { reason = reason, level = level }
+	end
 	ns.Refreshed = true
 	ns.APIChanged("refresh")
 	if ns.Window and ns.Window.Refresh then
@@ -116,13 +199,13 @@ function ns.NavigateActiveAssignments()
 	end
 	local context = ModelContext()
 	for _, commission in ipairs(commissions) do
-		if select(2, ns.Model.QuestReputation(context, commission.questID)) then
+		if IsOpen(context, commission.questID) then
 			AddStops(commission.npcIDs)
 		end
 	end
 	local pickups = ns.Questie.Pickups(RefreshWhenScanned)
 	for _, pickup in ipairs(pickups or {}) do
-		if select(2, ns.Model.QuestReputation(context, pickup.questID)) then
+		if IsOpen(context, pickup.questID) then
 			AddStops(pickup.giverIDs)
 		end
 	end

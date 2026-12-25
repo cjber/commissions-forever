@@ -3,8 +3,8 @@
   "producers": [
     {
       "source": "UI/Window.lua",
-      "sha256": "50bfc5e6cdf0d3db2354c95c8a59d2905c6acbdcf58763128ab076372a3136b5",
-      "review": "Read Text, Row, Refresh, Attach, Open, Toggle and event callbacks, plus Core/Core.lua Refresh and toggle callers. Text explicitly assigns GameFontNormalLarge to the page heading, GameFontDisableSmall to notice/empty, GameFontNormalSmall to column headings, and GameFontHighlight to row.name including the Item %d fallback, GameFontHighlightSmall to Window.total, whose only text is the Turn-ins recorded on this character: %d phrase set in ShowTotal (called from Refresh and Core/Stats.lua on a recorded turn-in), and GameFontHighlightSmall to Window.routeStatus, whose only text is a ROUTE_REASONS phrase set in the route button OnClick. No later font setters occur. Pinned Blizzard client b401e0332adfbf0460d319b06d8ea29279a941f1, Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml: SharedButtonSmallTemplate declares normal/highlight/disabled GameFontNormal/GameFontHighlight/GameFontDisable for route. Text assigns GameFontDisableSmall to row.detail and row.reputation, whose only text is dynamic: a giver or standing name with counts, so they are excluded. Tooltip/tab tooltip, chat and UIErrorsFrame messages, user search input, dynamic item/faction names and counts are excluded. AGENTS.md declares no custom font files; no custom font-file assignments occur in this repo.",
+      "sha256": "22246606eb46e3730618570829f7321c67a11f1d751ef9b59de6fd267d7849ab",
+      "review": "Read Text, Row, Refresh, Attach, Open, Toggle and event callbacks, plus Core/Core.lua Refresh and toggle callers. Text explicitly assigns GameFontNormalLarge to the page heading, GameFontDisableSmall to notice/empty (empty shows the EMPTY_REASONS phrases and the no-match phrase, set in Refresh; the level line's number is dynamic), GameFontNormalSmall to column headings, and GameFontHighlight to row.name including the Item %d fallback, GameFontHighlightSmall to Window.total, whose only text is the Turn-ins recorded on this character: %d phrase set in ShowTotal (called from Refresh and Core/Stats.lua on a recorded turn-in), and GameFontHighlightSmall to Window.routeStatus, whose only text is a ROUTE_REASONS phrase set in the route button OnClick. No later font setters occur. Pinned Blizzard client b401e0332adfbf0460d319b06d8ea29279a941f1, Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml: SharedButtonSmallTemplate declares normal/highlight/disabled GameFontNormal/GameFontHighlight/GameFontDisable for route. Text assigns GameFontDisableSmall to row.detail and row.reputation, whose only text is dynamic: a giver or standing name with counts, so they are excluded. Tooltip/tab tooltip, chat and UIErrorsFrame messages, user search input, dynamic item/faction names and counts are excluded. AGENTS.md declares no custom font files; no custom font-file assignments occur in this repo.",
       "bindings": [
         {
           "font": "GameFontNormalLarge",
@@ -19,7 +19,72 @@
         {
           "font": "GameFontDisableSmall",
           "widget": "Window.empty",
-          "phrase": "No tracked materials found"
+          "phrase": "Nothing to gather for your commissions. Press Open turn-in route to hand them in."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "QuestieDB's quests are still being read. Commissions show here when it finishes."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "Every commission you can pick up is for a faction you have at Exalted."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "Commissions you cannot take yet are hidden. The next one opens at level %d."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "Commissions you cannot take yet are hidden. Raise your profession skill to open more."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "Commissions you cannot take yet are hidden. Raise your reputation to open more."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "Commissions you cannot take yet are hidden. Finish their earlier quests to open them."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "No commission is open to this character. Turn-in materials in your bags show here."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "No material or turn-in matches your search. Clear it to see every row."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "QuestieDB cannot tell which of your quests are commissions. Update QuestieDB."
+        },
+        {
+          "font": "GameFontDisableSmall",
+          "widget": "Window.empty",
+          "phrase": "Every commission in your log is for a faction you have at Exalted."
         },
         {
           "font": "GameFontNormalSmall",
@@ -116,8 +181,8 @@
     },
     {
       "source": "Core/Core.lua",
-      "sha256": "d0f7b196133c222c22490a033f889cb2ed39525a323b956f42b53373e4868971",
-      "review": "Read Register, Refresh, Toggle, Start and navigation callbacks. NavigateActiveAssignments returns reason keys only, and its pickup and Exalted stops add no text; UI/Window.lua owns their phrases. Credits and report text are delegated to ForeverCore modules; no local FontObject is established. Dynamic NPC names, shared Thanks/report widgets and slash command handling are excluded.",
+      "sha256": "7c7093d2fdb0cfaa3a965b744bea6215f78b13e7f781ad5f91d2f2fbad5c4457",
+      "review": "Read Register, Refresh, Toggle, Start and navigation callbacks. NavigateActiveAssignments and EmptyReason return reason keys (and a level number) only, and its pickup and Exalted stops add no text; UI/Window.lua owns their phrases. Credits and report text are delegated to ForeverCore modules; no local FontObject is established. Dynamic NPC names, shared Thanks/report widgets and slash command handling are excluded.",
       "bindings": []
     },
     {

@@ -1113,7 +1113,7 @@ local PICKUP_DB = [[
 					elseif field == "objectives" then values[index] = { [3] = quest.items }
 					elseif field == "specialFlags" then values[index] = 1
 					elseif field == "reputationReward" then values[index] = { { 59, 75 } }
-					elseif field == "requiredLevel" then values[index] = 1
+					elseif field == "requiredLevel" then values[index] = PICKUP_LEVEL or 1
 					elseif field == "requiredRaces" then values[index] = quest.races
 					end
 				end
@@ -1186,6 +1186,43 @@ local function pickupWorld(sim, exalted)
 	press(sim, commissionsTab(sim))
 	expectCommissionsPage(sim, "before the route")
 end
+
+-- cjber/commissions-forever#515: a character with no commission in the log and none open yet is told why.
+scenario("an empty page names the level the next commission opens at", function(sim)
+	world(sim)
+	sim:runAs("QuestieDB", "PICKUP_LEVEL = 61\n" .. PICKUP_DB)
+	for _, item in pairs(sim.world.items) do
+		item.count = 0
+	end
+	sim:login()
+	sim:advance(0.5)
+	sim:openProfessions(164)
+	press(sim, commissionsTab(sim))
+	sim:expectNoErrors(ADDON)
+	check(rows(sim) == "", "rows on a page with nothing to show: " .. rows(sim))
+	local function said(text)
+		for _, child in ipairs({ page(sim):GetChildren() }) do
+			for _, region in ipairs({ child:GetRegions() }) do
+				if region:IsShown() and region.GetText and region:GetText() == text then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	check(
+		said("Commissions you cannot take yet are hidden. The next one opens at level 61."),
+		"the empty page does not say why"
+	)
+	sim:input(function()
+		searchBox(sim):SetText("core")
+	end)
+	sim:advance(0.05)
+	check(
+		said("Commissions you cannot take yet are hidden. The next one opens at level 61."),
+		"a search on an empty page hides why it is empty"
+	)
+end)
 
 scenario(
 	"each row shows the reputation a hand-in gives and a commission not yet picked up lists its giver",

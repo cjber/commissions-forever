@@ -218,7 +218,13 @@ def window(ui, *, query="", bag_only=False, route_reason=None):
     for label, offset, width in columns:
         canvas.text(ix + int(offset), iy + 10, label, wowmock.FONTS["GameFontNormalSmall"], width=int(width))
     if not rows:
-        canvas.text(ix + 12, iy + 42, "No tracked materials found", wowmock.FONTS["GameFontDisableSmall"], width=560)
+        canvas.text(
+            ix + 12,
+            iy + 42,
+            "No material or turn-in matches your search. Clear it to see every row.",
+            wowmock.FONTS["GameFontDisableSmall"],
+            width=560,
+        )
     view_height = ih - 36
     for index, row in enumerate(rows):
         # The scroll frame clips at its height, so a row past it is not drawn.

@@ -3,7 +3,6 @@ local _, ns = ...
 ---@type table<string, string | boolean>
 ns.L = {
 	["Commissions Forever"] = true,
-	["No tracked materials found"] = true,
 	["Open turn-in route"] = true,
 	["Install QuestieDB to find where your commissions are handed in."] = true,
 	["QuestieDB cannot tell which of your quests are commissions. Update QuestieDB."] = true,
@@ -34,6 +33,18 @@ ns.L = {
 	["Need"] = true,
 	["Item %d"] = true,
 	["Turn-ins recorded on this character: %d"] = true,
+	["Nothing to gather for your commissions. Press Open turn-in route to hand them in."] = true,
+	["QuestieDB's quests are still being read. Commissions show here when it finishes."] = true,
+	["Every commission you can pick up is for a faction you have at Exalted."] = true,
+	["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."] = true,
+	["Commissions you cannot take yet are hidden. The next one opens at level %d."] = true,
+	["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] = true,
+	["Commissions you cannot take yet are hidden. Raise your reputation to open more."] = true,
+	["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] = true,
+	["Commissions you cannot take yet are hidden. Each needs more than one step, such as an earlier quest and reputation."] = true,
+	["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] = true,
+	["No commission is open to this character. Turn-in materials in your bags show here."] = true,
+	["No material or turn-in matches your search. Clear it to see every row."] = true,
 
 	-- The shared report window's title; ForeverCore owns its other phrases.
 	["Commissions Forever report"] = true,

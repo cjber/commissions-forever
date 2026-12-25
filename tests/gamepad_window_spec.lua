@@ -234,6 +234,7 @@ _G.InputUtil = {
 local ns = {
 	-- Core/Core.lua reads this from the TOC before UI/Window.lua loads.
 	ICON = Toc.get("CommissionsForever", "X-Forever-Icon"),
+	Empty = { reason = "none" },
 	Questie = {
 		Available = function()
 			return true
