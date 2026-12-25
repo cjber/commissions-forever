@@ -60,6 +60,79 @@ local function ModelContext(pickups)
 	}
 end
 
+-- Whether a hand-in still earns reputation: false once its faction is Exalted.
+local function IsOpen(context, questID)
+	return (select(2, ns.Model.QuestReputation(context, questID)))
+end
+
+-- The step that opens one of the locked commissions still worth taking. A gate the player can work on now comes first;
+-- a level is named only for a commission nothing else holds back, so none opens later than promised.
+---@param context CommissionsModelContext
+---@param locked CommissionsLockedPickup[]
+---@return string reason
+---@return integer? level
+local function LockedReason(context, locked)
+	local now, level, later = {}, nil, false
+	for _, pickup in ipairs(locked) do
+		if IsOpen(context, pickup.questID) then
+			local gates = pickup.gates
+			if not gates.level then
+				for gate in pairs(gates) do
+					now[gate] = true
+				end
+			elseif not (gates.skill or gates.standing or gates.earlier) then
+				level = math.min(level or pickup.requiredLevel, pickup.requiredLevel)
+			else
+				later = true
+			end
+		end
+	end
+	local reason = now.skill and "skill" or now.standing and "standing" or now.earlier and "earlier"
+	if reason then
+		return reason
+	elseif level then
+		return "level", level
+	end
+	return later and "later" or "none"
+end
+
+-- Why the page has no row at all: the first of these that holds. The log's commissions come first, since the player
+-- already has them, then what an NPC would give now, then a step towards the rest. A commission for an Exalted faction
+-- never shows, so it opens nothing.
+---@param pickups CommissionsPickup[]?
+---@param locked CommissionsLockedPickup[]?
+---@return string reason a key of UI/Window.lua's EMPTY_REASONS
+---@return integer? level the level a commission opens at, with "level"
+local function EmptyReason(pickups, locked)
+	local commissions = ns.Questie.ActiveCommissions()
+	if not commissions then
+		return "unclassified"
+	end
+	local context = ModelContext()
+	local function AnyOpen(list)
+		for _, quest in ipairs(list) do
+			if IsOpen(context, quest.questID) then
+				return true
+			end
+		end
+		return false
+	end
+	if #commissions > 0 then
+		return AnyOpen(commissions) and "noItems" or "exalted"
+	end
+	if not pickups then
+		return "scanning"
+	end
+	if AnyOpen(pickups) then
+		return "pickupNoItems"
+	end
+	local reason, level = LockedReason(context, locked or {})
+	if reason == "none" and #pickups > 0 then
+		return "pickupExalted"
+	end
+	return reason, level
+end
+
 ---@param scanObjectives boolean? true when the quest log or the item names it matches on may have changed
 function ns.Refresh(scanObjectives)
 	local generation = ns.Questie.Generation and ns.Questie.Generation()
@@ -69,8 +142,15 @@ function ns.Refresh(scanObjectives)
 		objectivesScanned, waitingNames = read == true, waiting or {}
 		scannedGeneration = generation
 	end
-	local pickups = ns.Questie.Pickups(RefreshWhenScanned)
+	local pickups, locked = ns.Questie.Pickups(RefreshWhenScanned)
 	ns.Rows = ns.Model.Inventory(ItemCount, ns.ActiveObjectives, ModelContext(pickups))
+	-- Why the page has no row, read with the rows so it never describes a later state than they do. Without QuestieDB
+	-- the page's own notice covers it.
+	ns.Empty = nil
+	if #ns.Rows == 0 and ns.Questie.Available() then
+		local reason, level = EmptyReason(pickups, locked)
+		ns.Empty = { reason = reason, level = level }
+	end
 	ns.Refreshed = true
 	ns.APIChanged("refresh")
 	if ns.Window and ns.Window.Refresh then
@@ -82,11 +162,6 @@ function ns.Toggle()
 	if ns.Window then
 		ns.Window.Toggle()
 	end
-end
-
--- Whether a hand-in still earns reputation: false once its faction is Exalted.
-local function IsOpen(context, questID)
-	return (select(2, ns.Model.QuestReputation(context, questID)))
 end
 
 -- Every commission in the log sends its finishers as one route, whatever its objectives: a kill or briefing
@@ -147,41 +222,6 @@ function ns.NavigateActiveAssignments()
 		return false, "declined"
 	end
 	return true
-end
-
--- Why the page has no row at all: the first of these that holds. The log's commissions come first, since the player
--- already has them, then what an NPC would give now, then the nearest gate on the rest. Not asked without QuestieDB,
--- which the page's own notice covers.
----@return string reason a key of UI/Window.lua's EMPTY_REASONS
----@return integer? level the level the next commission opens at, with "level"
-function ns.EmptyReason()
-	local commissions = ns.Questie.ActiveCommissions()
-	if not commissions then
-		return "unclassified"
-	end
-	local context = ModelContext()
-	local function AnyOpen(list)
-		for _, quest in ipairs(list) do
-			if IsOpen(context, quest.questID) then
-				return true
-			end
-		end
-		return false
-	end
-	if #commissions > 0 then
-		return AnyOpen(commissions) and "noItems" or "exalted"
-	end
-	local pickups, locked = ns.Questie.Pickups(RefreshWhenScanned)
-	if not pickups then
-		return "scanning"
-	end
-	if #pickups > 0 then
-		return AnyOpen(pickups) and "pickupNoItems" or "pickupExalted"
-	end
-	if locked.level then
-		return "level", locked.level
-	end
-	return locked.skill and "skill" or locked.standing and "standing" or locked.earlier and "earlier" or "none"
 end
 
 local started = false

@@ -32,33 +32,34 @@ local ROUTE_REASONS = {
 	declined = L["Shortest Path Forever could not start the route."],
 }
 
--- The empty page's line for each ns.EmptyReason: why there is no row, and what would make one.
+-- The empty page's line for each ns.Empty reason: why there is no row, and what would make one.
 local EMPTY_REASONS = {
 	unclassified = ROUTE_REASONS.unclassified,
 	exalted = ROUTE_REASONS.exalted,
-	noItems = L["Your commissions need no materials. Press Open turn-in route to hand them in."],
+	noItems = L["Nothing to gather for your commissions. Press Open turn-in route to hand them in."],
 	scanning = L["QuestieDB's quests are still being read. Commissions show here when it finishes."],
 	pickupExalted = L["Every commission you can pick up is for a faction you have at Exalted."],
-	pickupNoItems = L["The commissions you can pick up need no materials. Press Open turn-in route to get them."],
+	pickupNoItems = L["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."],
 	level = L["Commissions you cannot take yet are hidden. The next one opens at level %d."],
 	skill = L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."],
 	standing = L["Commissions you cannot take yet are hidden. Raise your reputation to open more."],
+	later = L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."], -- luacheck: ignore 631
 	earlier = L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."],
 	none = L["No commission is open to this character. Turn-in materials in your bags show here."],
 }
 
--- What the empty page says. nil without QuestieDB, where the notice above the list already says what to do.
+-- What the empty page says. nil without a reason: without QuestieDB the notice above the list already says what to do.
 ---@return string?
 local function EmptyText()
 	if #(ns.Rows or {}) > 0 then
 		return L["No material or turn-in matches your search. Clear it to see every row."]
 	end
-	if not ns.Questie.Available() then
+	local empty = ns.Empty
+	if not empty then
 		return nil
 	end
-	local reason, level = ns.EmptyReason()
-	local text = EMPTY_REASONS[reason]
-	return level and text:format(level) or text
+	local text = EMPTY_REASONS[empty.reason]
+	return empty.level and text:format(empty.level) or text
 end
 
 local function IsTrackedItem(itemID)

@@ -26,6 +26,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions se abre en la ventana de Profesiones. Ábrela desde tu libro de hechizos."
 L["Commissions opens when combat ends."] = "Commissions se abre cuando termina el combate."
+L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
+	"Los encargos que aún no puedes aceptar están ocultos. Cada uno requiere un nivel más alto y algo más, como una misión previa o reputación."
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
 	"Los encargos que aún no puedes aceptar están ocultos. Completa sus misiones previas para abrirlos."
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =
@@ -72,9 +74,9 @@ L["QuestieDB's quests are still being read. Commissions show here when it finish
 L["QuestieDB's quests are still being read. Try again in a moment."] =
 	"Aún se están leyendo las misiones de QuestieDB. Inténtalo de nuevo en un momento."
 L["Shortest Path Forever could not start the route."] = "Shortest Path Forever no pudo iniciar la ruta."
-L["The commissions you can pick up need no materials. Press Open turn-in route to get them."] =
-	"Los encargos que puedes aceptar no necesitan materiales. Pulsa «Abrir ruta de entregas» para recogerlos."
+L["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."] =
+	"No hay nada que reunir para los encargos que puedes aceptar. Pulsa «Abrir ruta de entregas» para recogerlos."
 L["Turn-in"] = "Entrega"
 L["Turn-ins recorded on this character: %d"] = "Entregas registradas en este personaje: %d"
-L["Your commissions need no materials. Press Open turn-in route to hand them in."] =
-	"Tus encargos no necesitan materiales. Pulsa «Abrir ruta de entregas» para entregarlos."
+L["Nothing to gather for your commissions. Press Open turn-in route to hand them in."] =
+	"No hay nada que reunir para tus encargos. Pulsa «Abrir ruta de entregas» para entregarlos."

@@ -293,8 +293,7 @@ inLog[52] = nil
 skillLines = { { isHeader = true, isCollapsed = true } }
 Gate("skill", { 164, 200 }, true, "a collapsed header hides the lines, so the quest stays")
 
--- What the others still need: the lowest level any of them opens at and the other gates, never one progress cannot
--- clear.
+-- What the others still need: each with every gate it has yet to clear, never one progress cannot clear.
 local function Locked(field, value)
 	local was = quests[100][field]
 	quests[100][field] = value
@@ -306,19 +305,31 @@ local function Locked(field, value)
 	end
 	local _, locked = fresh.Questie.Pickups()
 	quests[100][field] = was
-	return locked
+	local gates = {}
+	for _, pickup in ipairs(locked) do
+		local names = {}
+		for gate in pairs(pickup.gates) do
+			names[#names + 1] = gate
+		end
+		table.sort(names)
+		gates[pickup.questID] = table.concat(names, " ")
+	end
+	return gates, locked
 end
 skillLines = { { skillID = 164, rank = 150 } }
 completed[60] = nil
 -- 105 opens at 60 and 107 needs Honored; 106 is another race.
-local locked = Locked("name", "Dark Iron Ore")
-assert(locked.level == 60 and locked.standing and not locked.skill and not locked.earlier, "the gates still to clear")
-assert(Locked("level", 50).level == 50, "the lowest level among them")
-assert(Locked("skill", { 164, 200 }).skill, "a profession rank still to reach")
-assert(Locked("preGroup", { 60 }).earlier, "an earlier quest still to finish")
+local gates, list = Locked("name", "Dark Iron Ore")
+assert(gates[105] == "level" and gates[107] == "standing" and not gates[106], "the gates still to clear")
+for _, pickup in ipairs(list) do
+	assert(pickup.questID ~= 105 or pickup.requiredLevel == 60, "a locked pickup keeps its level")
+end
+assert(Locked("preGroup", { 60 })[100] == "earlier", "an earlier quest still to finish")
 quests[100].level = 50
-local unlearned = Locked("skill", { 197, 1 })
-assert(unlearned.level == 60 and not unlearned.skill, "another profession's quest is no gate to wait out")
+assert(Locked("preGroup", { 60 })[100] == "earlier level", "a level does not hide the gate behind it")
+assert(Locked("skill", { 164, 200 })[100] == "level skill", "a profession rank behind a level")
+assert(Locked("minRep", { 59, 9000 })[100] == "level standing", "a standing behind a level")
+assert(Locked("skill", { 197, 1 })[100] == nil, "another profession's quest is no gate to wait out")
 quests[100].level = 40
 
 -- A slice that fails settles what the walk found, so it never stays running, and the error reaches the journal.

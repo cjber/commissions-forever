@@ -25,6 +25,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions öffnet sich im Berufefenster. Öffne es über dein Zauberbuch."
 L["Commissions opens when combat ends."] = "Commissions öffnet sich, wenn der Kampf endet."
+L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
+	"Aufträge, die du noch nicht annehmen kannst, sind ausgeblendet. Jeder braucht eine höhere Stufe und noch etwas, etwa eine Vorquest oder Ruf."
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
 	"Aufträge, die du noch nicht annehmen kannst, sind ausgeblendet. Schließe ihre Vorquests ab, um sie freizuschalten."
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =
@@ -72,9 +74,9 @@ L["QuestieDB's quests are still being read. Commissions show here when it finish
 L["QuestieDB's quests are still being read. Try again in a moment."] =
 	"Die Quests von QuestieDB werden noch gelesen. Versuche es gleich noch einmal."
 L["Shortest Path Forever could not start the route."] = "Shortest Path Forever konnte die Route nicht starten."
-L["The commissions you can pick up need no materials. Press Open turn-in route to get them."] =
-	"Die Commission-Aufträge, die du annehmen kannst, brauchen keine Materialien. Klicke auf „Abgaberoute öffnen“, um sie zu holen."
+L["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."] =
+	"Für die Commission-Aufträge, die du annehmen kannst, gibt es nichts zu sammeln. Klicke auf „Abgaberoute öffnen“, um sie zu holen."
 L["Turn-in"] = "Abgabe"
 L["Turn-ins recorded on this character: %d"] = "Auf diesem Charakter erfasste Abgaben: %d"
-L["Your commissions need no materials. Press Open turn-in route to hand them in."] =
-	"Deine Commission-Aufträge brauchen keine Materialien. Klicke auf „Abgaberoute öffnen“, um sie abzugeben."
+L["Nothing to gather for your commissions. Press Open turn-in route to hand them in."] =
+	"Für deine Commission-Aufträge gibt es nichts zu sammeln. Klicke auf „Abgaberoute öffnen“, um sie abzugeben."

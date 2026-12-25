@@ -26,6 +26,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions s'ouvre dans la fenêtre des métiers. Ouvrez-la depuis votre livre de sorts."
 L["Commissions opens when combat ends."] = "Commissions s'ouvre à la fin du combat."
+L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
+	"Les commandes que vous ne pouvez pas encore prendre sont masquées. Chacune demande un niveau supérieur et autre chose, comme une quête préalable ou de la réputation." -- mt
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
 	"Les commandes que vous ne pouvez pas encore prendre sont masquées. Terminez leurs quêtes préalables pour les ouvrir." -- mt
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =
@@ -73,9 +75,9 @@ L["QuestieDB's quests are still being read. Commissions show here when it finish
 L["QuestieDB's quests are still being read. Try again in a moment."] =
 	"Les quêtes de QuestieDB sont encore en cours de lecture. Réessayez dans un instant."
 L["Shortest Path Forever could not start the route."] = "Shortest Path Forever n'a pas pu démarrer l'itinéraire."
-L["The commissions you can pick up need no materials. Press Open turn-in route to get them."] =
-	"Les commandes que vous pouvez prendre ne demandent aucun matériau. Cliquez sur « Ouvrir l'itinéraire de remise » pour les récupérer." -- mt
+L["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."] =
+	"Il n'y a rien à rassembler pour les commandes que vous pouvez prendre. Cliquez sur « Ouvrir l'itinéraire de remise » pour les récupérer." -- mt
 L["Turn-in"] = "Remise"
 L["Turn-ins recorded on this character: %d"] = "Remises enregistrées sur ce personnage : %d"
-L["Your commissions need no materials. Press Open turn-in route to hand them in."] =
-	"Vos commandes ne demandent aucun matériau. Cliquez sur « Ouvrir l'itinéraire de remise » pour les rendre." -- mt
+L["Nothing to gather for your commissions. Press Open turn-in route to hand them in."] =
+	"Il n'y a rien à rassembler pour vos commandes. Cliquez sur « Ouvrir l'itinéraire de remise » pour les rendre." -- mt

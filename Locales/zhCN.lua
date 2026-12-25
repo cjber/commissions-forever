@@ -25,6 +25,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions 在专业技能窗口中打开。请从法术书打开。"
 L["Commissions opens when combat ends."] = "战斗结束后 Commissions 才会打开。"
+L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
+	"尚不能接取的委托已隐藏。它们都需要更高的等级以及其他条件，例如前置任务或声望。"
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
 	"尚不能接取的委托已隐藏。完成前置任务即可开放。"
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =
@@ -69,9 +71,9 @@ L["QuestieDB's quests are still being read. Commissions show here when it finish
 L["QuestieDB's quests are still being read. Try again in a moment."] =
 	"QuestieDB 的任务仍在读取中。请稍后再试。"
 L["Shortest Path Forever could not start the route."] = "Shortest Path Forever 无法开始路线。"
-L["The commissions you can pick up need no materials. Press Open turn-in route to get them."] =
-	"你可以接取的委托不需要材料。点击“打开交付路线”去接取。"
+L["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."] =
+	"你可以接取的委托无需收集任何材料。点击“打开交付路线”去接取。"
 L["Turn-in"] = "交付"
 L["Turn-ins recorded on this character: %d"] = "此角色已记录的交付：%d"
-L["Your commissions need no materials. Press Open turn-in route to hand them in."] =
-	"你的委托不需要材料。点击“打开交付路线”去交付。"
+L["Nothing to gather for your commissions. Press Open turn-in route to hand them in."] =
+	"你的委托无需收集任何材料。点击“打开交付路线”去交付。"

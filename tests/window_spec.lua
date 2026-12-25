@@ -237,9 +237,7 @@ local available = true
 local ns = {
 	-- Core/Core.lua reads this from the TOC before UI/Window.lua loads.
 	ICON = Toc.get("CommissionsForever", "X-Forever-Icon"),
-	EmptyReason = function()
-		return "none"
-	end,
+	Empty = { reason = "none" },
 	Questie = {
 		Available = function()
 			return available
@@ -438,19 +436,19 @@ window.search:SetText("")
 -- A page with no row says why and what to do (cjber/commissions-forever#515).
 local rows = ns.Rows
 ns.Rows = {}
-ns.EmptyReason = function()
-	return "level", 30
-end
+ns.Empty = { reason = "level", level = 30 }
 window.Refresh()
 assert(
 	window.empty.shown
 		and window.empty.text == "Commissions you cannot take yet are hidden. The next one opens at level 30.",
 	"the empty page names the reason: " .. window.empty.text
 )
-available = false
+ns.Empty = { reason = "later" }
 window.Refresh()
-assert(not window.empty.shown, "without QuestieDB the notice alone says what to do")
-available = true
+assert(window.empty.text:find("higher level and something more", 1, true), "a second gate names no level")
+ns.Empty = nil
+window.Refresh()
+assert(not window.empty.shown, "without a reason the notice alone says what to do")
 ns.Rows = rows
 ns.Rows = { ns.Rows[1] }
 window.Refresh()

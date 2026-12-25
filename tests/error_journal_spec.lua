@@ -66,6 +66,9 @@ ns.Questie = {
 	ActiveObjectives = function()
 		return {}
 	end,
+	ActiveCommissions = function()
+		return {}
+	end,
 	Pickups = function()
 		return nil
 	end,

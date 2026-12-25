@@ -28,6 +28,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions는 전문 기술 창에서 열립니다. 마법책에서 여세요."
 L["Commissions opens when combat ends."] = "Commissions는 전투가 끝나면 열립니다."
+L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
+	"아직 받을 수 없는 의뢰는 숨겨집니다. 모두 더 높은 레벨과 함께 선행 퀘스트나 평판 같은 다른 조건이 필요합니다."
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
 	"아직 받을 수 없는 의뢰는 숨겨집니다. 선행 퀘스트를 완료하면 열립니다."
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =
@@ -77,9 +79,9 @@ L["QuestieDB's quests are still being read. Try again in a moment."] =
 	"QuestieDB의 퀘스트를 아직 읽는 중입니다. 잠시 후 다시 시도하세요."
 L["Shortest Path Forever could not start the route."] =
 	"Shortest Path Forever가 경로를 시작할 수 없었습니다."
-L["The commissions you can pick up need no materials. Press Open turn-in route to get them."] =
-	"받을 수 있는 의뢰에는 필요한 재료가 없습니다. 받으러 가려면 '납품 경로 열기'를 누르세요."
+L["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."] =
+	"받을 수 있는 의뢰를 위해 모을 것이 없습니다. 받으러 가려면 '납품 경로 열기'를 누르세요."
 L["Turn-in"] = "납품"
 L["Turn-ins recorded on this character: %d"] = "이 캐릭터에 기록된 납품: %d"
-L["Your commissions need no materials. Press Open turn-in route to hand them in."] =
-	"의뢰에 필요한 재료가 없습니다. 납품하려면 '납품 경로 열기'를 누르세요."
+L["Nothing to gather for your commissions. Press Open turn-in route to hand them in."] =
+	"의뢰를 위해 모을 것이 없습니다. 납품하려면 '납품 경로 열기'를 누르세요."

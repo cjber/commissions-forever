@@ -25,6 +25,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions abre na janela de Profissões. Abra-a pelo seu grimório."
 L["Commissions opens when combat ends."] = "Commissions abre quando o combate termina."
+L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
+	"As encomendas que você ainda não pode aceitar ficam ocultas. Cada uma exige um nível mais alto e algo mais, como uma missão anterior ou reputação."
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
 	"As encomendas que você ainda não pode aceitar ficam ocultas. Conclua as missões anteriores para abri-las."
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =
@@ -71,9 +73,9 @@ L["QuestieDB's quests are still being read. Commissions show here when it finish
 L["QuestieDB's quests are still being read. Try again in a moment."] =
 	"As missões do QuestieDB ainda estão sendo lidas. Tente de novo em instantes."
 L["Shortest Path Forever could not start the route."] = "O Shortest Path Forever não conseguiu iniciar a rota."
-L["The commissions you can pick up need no materials. Press Open turn-in route to get them."] =
-	'As encomendas que você pode aceitar não precisam de materiais. Clique em "Abrir rota de entregas" para buscá-las.'
+L["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."] =
+	'Não há nada para juntar para as encomendas que você pode aceitar. Clique em "Abrir rota de entregas" para buscá-las.'
 L["Turn-in"] = "Entrega"
 L["Turn-ins recorded on this character: %d"] = "Entregas registradas neste personagem: %d"
-L["Your commissions need no materials. Press Open turn-in route to hand them in."] =
-	'Suas encomendas não precisam de materiais. Clique em "Abrir rota de entregas" para entregá-las.'
+L["Nothing to gather for your commissions. Press Open turn-in route to hand them in."] =
+	'Não há nada para juntar para suas encomendas. Clique em "Abrir rota de entregas" para entregá-las.'

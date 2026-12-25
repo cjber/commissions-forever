@@ -28,6 +28,8 @@ L["Commissions opens in the Professions window. Learn a profession to use it."] 
 L["Commissions opens in the Professions window. Open it from your spellbook."] =
 	"Commissions открывается в окне профессий. Откройте его из книги заклинаний."
 L["Commissions opens when combat ends."] = "Commissions откроется после боя."
+L["Commissions you cannot take yet are hidden. Each needs a higher level and something more, such as an earlier quest or reputation."] =
+	"Пока недоступные заказы скрыты. Для каждого нужен более высокий уровень и что-то ещё, например предшествующее задание или репутация."
 L["Commissions you cannot take yet are hidden. Finish their earlier quests to open them."] =
 	"Пока недоступные заказы скрыты. Выполните предшествующие задания, чтобы открыть их."
 L["Commissions you cannot take yet are hidden. Raise your profession skill to open more."] =
@@ -77,9 +79,9 @@ L["QuestieDB's quests are still being read. Try again in a moment."] =
 	"Задания QuestieDB ещё считываются. Повторите через мгновение."
 L["Shortest Path Forever could not start the route."] =
 	"Shortest Path Forever не удалось начать маршрут."
-L["The commissions you can pick up need no materials. Press Open turn-in route to get them."] =
-	"Для доступных вам заказов не нужны материалы. Нажмите «Открыть маршрут сдачи», чтобы взять их."
+L["Nothing to gather for the commissions you can pick up. Press Open turn-in route to get them."] =
+	"Для доступных вам заказов нечего собирать. Нажмите «Открыть маршрут сдачи», чтобы взять их."
 L["Turn-in"] = "Сдача"
 L["Turn-ins recorded on this character: %d"] = "Сдач записано на этом персонаже: %d"
-L["Your commissions need no materials. Press Open turn-in route to hand them in."] =
-	"Для ваших заказов не нужны материалы. Нажмите «Открыть маршрут сдачи», чтобы сдать их."
+L["Nothing to gather for your commissions. Press Open turn-in route to hand them in."] =
+	"Для ваших заказов нечего собирать. Нажмите «Открыть маршрут сдачи», чтобы сдать их."

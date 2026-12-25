@@ -515,6 +515,17 @@ end
 ---@field preGroup integer[] quests that must all be completed
 ---@field exclusive integer[] quests that, completed or in the log, rule it out
 
+---@class CommissionsGates
+---@field level true?
+---@field standing true?
+---@field skill true?
+---@field earlier true?
+
+---@class CommissionsLockedPickup
+---@field questID integer
+---@field requiredLevel integer
+---@field gates CommissionsGates
+
 -- Each quest ID is read for three small fields until the scan has seen them all. A slice stops at this many
 -- milliseconds, inside WFA-13's frame budget, and the next one runs on the following frame.
 local SLICE_MS = 2
@@ -747,12 +758,13 @@ local function Completed(questID)
 	return flagged(questID) == true
 end
 
--- Why the player's own state rules a pickup out: "never" for what progress cannot change (or a quest already in the
--- log), else the gate still to clear. nil when nothing does; every gate the client cannot answer lets the quest stay.
+-- What the player's own state puts between them and a pickup: "never" for what progress cannot change (or a quest
+-- already in the log), else every gate still to clear, empty when there is none. Every gate the client cannot answer
+-- lets the quest stay.
 ---@param pickup CommissionsPickup
 ---@param player {level: integer, race: integer?, class: integer?}
----@return "never"|"level"|"standing"|"skill"|"earlier"?
-local function RuledOut(pickup, player)
+---@return "never"|CommissionsGates
+local function Gates(pickup, player)
 	if C_QuestLog.IsOnQuest(pickup.questID) then
 		return "never"
 	end
@@ -779,15 +791,16 @@ local function RuledOut(pickup, player)
 	if rank == 0 then
 		return "never"
 	end
+	local gates = {} ---@type CommissionsGates
 	if player.level < pickup.requiredLevel then
-		return "level"
+		gates.level = true
 	end
 	local minStanding = pickup.minRep and ns.Reputation.Standing(pickup.minRep.factionID)
 	if minStanding and minStanding.value < pickup.minRep.value then
-		return "standing"
+		gates.standing = true
 	end
 	if rank and rank < pickup.skill.rank then
-		return "skill"
+		gates.skill = true
 	end
 	if #pickup.preSingle > 0 then
 		local any, answered = false, false
@@ -797,23 +810,23 @@ local function RuledOut(pickup, player)
 			any = any or done == true
 		end
 		if answered and not any then
-			return "earlier"
+			gates.earlier = true
 		end
 	end
 	for _, id in ipairs(pickup.preGroup) do
 		if Completed(id) == false then
-			return "earlier"
+			gates.earlier = true
 		end
 	end
-	return nil
+	return gates
 end
 
 -- The commissions the player could pick up now: repeatables an NPC starts that are not in the log, within the
 -- character's level, race and class, with the profession rank, reputation and quest history QuestieDB lists for them.
 -- nil while the first scan is running. A gate the client cannot answer never removes a quest. The second value holds
--- the gates still to clear on the others, with the lowest level any of them opens at.
+-- the others that progress can still open, each with its gates to clear.
 ---@param onReady fun()? runs when the first scan finishes
----@return CommissionsPickup[]?, {level: integer?, standing: true?, skill: true?, earlier: true?}?
+---@return CommissionsPickup[]?, CommissionsLockedPickup[]?
 function Questie.Pickups(onReady)
 	local all = AllPickups(onReady)
 	local db = Library()
@@ -828,13 +841,13 @@ function Questie.Pickups(onReady)
 	}
 	local available, locked = {}, {}
 	for _, pickup in ipairs(all) do
-		local gate = RuledOut(pickup, player)
-		if not gate then
-			available[#available + 1] = pickup
-		elseif gate == "level" then
-			locked.level = math.min(locked.level or pickup.requiredLevel, pickup.requiredLevel)
-		elseif gate ~= "never" then
-			locked[gate] = true
+		local gates = Gates(pickup, player)
+		if type(gates) == "table" then
+			if next(gates) then
+				locked[#locked + 1] = { questID = pickup.questID, requiredLevel = pickup.requiredLevel, gates = gates }
+			else
+				available[#available + 1] = pickup
+			end
 		end
 	end
 	return available, locked

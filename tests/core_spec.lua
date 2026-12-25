@@ -166,37 +166,6 @@ standings[1] = { exalted = false }
 assert(Route({ { questID = 7, npcIDs = { 7 } } }) and #sent == 2, "a faction below Exalted keeps both")
 pickups, rewards, standings = nil, {}, {}
 
--- With no row on the page, the first thing that holds is the reason it names (cjber/commissions-forever#515).
-local locked
-ns.Questie.Pickups = function()
-	return pickups, locked
-end
-local function Empty(list, want, level, name)
-	commissions = list
-	local reason, at = ns.EmptyReason()
-	assert(reason == want and at == level, name .. ": got " .. tostring(reason) .. " " .. tostring(at))
-end
-Empty(nil, "unclassified", nil, "QuestieDB cannot classify a quest in the log")
-Empty({ { questID = 7 } }, "noItems", nil, "a commission in the log with no item")
-rewards[7], standings[1] = { { factionID = 1, amount = 10 } }, { exalted = true }
-Empty({ { questID = 7 } }, "exalted", nil, "an Exalted commission in the log")
-Empty({}, "scanning", nil, "the pickup walk still running")
-pickups, locked = { { questID = 7 } }, {}
-Empty({}, "pickupExalted", nil, "only Exalted pickups")
-standings[1] = nil
-Empty({}, "pickupNoItems", nil, "a pickup with no item")
-pickups, locked = {}, { level = 30, skill = true, standing = true, earlier = true }
-Empty({}, "level", 30, "a level comes first")
-locked.level = nil
-Empty({}, "skill", nil, "then a profession rank")
-locked.skill = nil
-Empty({}, "standing", nil, "then reputation")
-locked.standing = nil
-Empty({}, "earlier", nil, "then an earlier quest")
-locked.earlier = nil
-Empty({}, "none", nil, "nothing to unlock")
-pickups, rewards, standings = nil, {}, {}
-
 -- Every refresh tells the API's hub that the rows may have changed; the hub compares them itself.
 local announced
 ns.APIChanged = function(kind)
@@ -204,6 +173,68 @@ ns.APIChanged = function(kind)
 end
 frame.OnEvent(frame, "BAG_UPDATE_DELAYED")
 assert(announced == "refresh" and ns.Refreshed == true, "a refresh is announced to the API's hub")
+
+-- With no row on the page, a refresh says why, naming only what would open a commission
+-- (cjber/commissions-forever#515).
+local locked = {}
+ns.Questie.Pickups = function()
+	return pickups, locked
+end
+local function Empty(list, want, level, name)
+	commissions = list
+	ns.Refresh(true)
+	local empty = ns.Empty or {}
+	assert(
+		empty.reason == want and empty.level == level,
+		name .. ": got " .. tostring(empty.reason) .. " " .. tostring(empty.level)
+	)
+end
+local function Gated(questID, requiredLevel, ...)
+	local gates = {}
+	for _, gate in ipairs({ ... }) do
+		gates[gate] = true
+	end
+	return { questID = questID, requiredLevel = requiredLevel, gates = gates }
+end
+Empty(nil, "unclassified", nil, "QuestieDB cannot classify a quest in the log")
+Empty({ { questID = 7 } }, "noItems", nil, "a commission in the log with no item")
+rewards[7], standings[1] = { { factionID = 1, amount = 10 } }, { exalted = true }
+Empty({ { questID = 7 } }, "exalted", nil, "an Exalted commission in the log")
+Empty({ { questID = 7 }, { questID = 8 } }, "noItems", nil, "an Exalted commission beside one with no item")
+Empty({}, "scanning", nil, "the pickup walk still running")
+pickups = { { questID = 7, giverIDs = {}, itemIDs = {} } }
+Empty({}, "pickupExalted", nil, "only Exalted pickups")
+locked = { Gated(9, 30, "standing") }
+Empty({}, "standing", nil, "a step that opens one, beside Exalted pickups")
+pickups = { { questID = 9, giverIDs = {}, itemIDs = {} } }
+Empty({}, "pickupNoItems", nil, "a pickup with no item")
+
+pickups = {}
+locked = { Gated(9, 45, "level", "earlier"), Gated(10, 60, "level", "standing") }
+Empty({}, "later", nil, "no level is named where nothing opens")
+locked[3] = Gated(11, 50, "level")
+locked[4] = Gated(12, 47, "level")
+Empty({}, "level", 47, "the lowest level that alone opens one")
+locked[5] = Gated(13, 1, "earlier")
+Empty({}, "earlier", nil, "a step to take now comes before a level")
+locked[6] = Gated(14, 1, "standing", "earlier")
+Empty({}, "standing", nil, "then reputation")
+locked[7] = Gated(15, 1, "skill")
+Empty({}, "skill", nil, "a profession rank first")
+-- A commission for an Exalted faction never shows, whatever it waits on.
+locked = { Gated(7, 30, "level"), Gated(7, 1, "skill"), Gated(7, 1, "standing"), Gated(7, 1, "earlier") }
+Empty({}, "none", nil, "only Exalted commissions are locked")
+
+-- The reason is read with the rows, so it never describes a later state than they do.
+locked = { Gated(9, 30, "level") }
+Empty({}, "level", 30, "a level")
+locked = {}
+assert(ns.Empty.reason == "level", "the reason changes only with a refresh")
+questie = false
+ns.Refresh()
+assert(ns.Empty == nil, "without QuestieDB the notice alone says what to do")
+questie = true
+pickups, rewards, standings = nil, {}, {}
 
 -- Any command the shared report does not claim opens the Commissions page, including the commands Forever
 -- Leaderboards used to have.
