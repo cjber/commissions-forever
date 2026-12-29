@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0] - 2026-12-29
+
+<!-- discord-image: docs/screenshots/window-empty.png -->
+
+### Added
+
+- **Patch notes in Addon Gazette.** With Addon Gazette installed, Commissions Forever's release notes show in game after each update. Without it nothing changes.
+
+### Changed
+
+- **The empty Commissions page says why.** It names what is in the way, such as a level, reputation or an earlier quest, and what to do about it. A search with no match says so.
+
 ## [1.0.0] - 2026-12-17
 
 <!-- discord-image: docs/screenshots/window-reputation.png -->

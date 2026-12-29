@@ -27,6 +27,7 @@ These images are generated previews of the Commissions UI.
 - **Live counts.** Bag and quest log changes refresh the list, and active quests fill in the Need column.
 - **Reputation.** Each row shows the reputation a hand-in gives and how much is left to the next standing. A faction at Exalted leaves the list and the route.
 - **Search.** Narrow the list by material name or the name in the Turn-in column.
+- **Empty list.** With nothing to show, the page says why, such as a level, reputation or an earlier quest you still need, and what to do about it.
 - **Turn-in route.** Open turn-in route sends the hand-in NPCs and the pickup quest givers to Shortest Path Forever.
 - **Hand-in totals.** Each repeat hand-in is counted from the day you install the addon, and other addons can read the total through its public API.
 

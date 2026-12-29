@@ -171,9 +171,15 @@ end""",
     return rows
 
 
-def window(ui, *, query="", bag_only=False, route_reason=None):
+def empty_reason(key):
+    """The line UI/Window.lua's EMPTY_REASONS shows for a reason."""
+    table = re.search(r"local EMPTY_REASONS = \{(.*?)\n\}", SOURCE, re.DOTALL)[1]
+    return re.search(rf'^\t{key} = L\["(.*?)"\],', table, re.MULTILINE)[1]
+
+
+def window(ui, *, query="", bag_only=False, route_reason=None, empty=None):
     # A route reason is pressed with no commission in the log, so only bag materials are listed.
-    rows = sample_rows(quests=not (bag_only or route_reason))
+    rows = [] if empty else sample_rows(quests=not (bag_only or route_reason))
     if query:
         needle = query.lower()
         rows = [row for row in rows if needle in ui.item(row["itemID"]).name.lower() or needle in row["source"].lower()]
@@ -221,7 +227,7 @@ def window(ui, *, query="", bag_only=False, route_reason=None):
         canvas.text(
             ix + 12,
             iy + 42,
-            "No material or turn-in matches your search. Clear it to see every row.",
+            empty or "No material or turn-in matches your search. Clear it to see every row.",
             wowmock.FONTS["GameFontDisableSmall"],
             width=560,
         )
@@ -294,6 +300,7 @@ def main():
         "window-route.png": window(
             ui, route_reason="No quest in your log is a commission. Accept one, then try again."
         ),
+        "window-empty.png": window(ui, empty=empty_reason("earlier")),
     }
     scene_layouts = {}
     for name, (canvas, layout) in variants.items():
