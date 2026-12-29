@@ -19,6 +19,7 @@ Commissions Forever adds a Commissions page to the Professions window. It lists 
 - **Bag counts.** The Have column follows your bags and quest log as they change, and the Need column fills in from your active quests.
 - **Reputation.** Each row shows the reputation a hand-in gives and how much is left to the next standing. A faction at Exalted leaves the list and the route.
 - **Search.** Type in the search box to narrow the list by material name or the name in the Turn-in column.
+- **Empty list.** With nothing to show, the page says why, such as a level, reputation or an earlier quest you still need, and what to do about it.
 - **Turn-in route.** **Open turn-in route** sends your hand-in NPCs and the pickup quest givers to Shortest Path Forever.
 - **Hand-in totals.** Each repeat hand-in is counted from the day you install the addon, and other addons can read the total through `CommissionsForever.API` ([docs/api.md](docs/api.md)).
 
@@ -39,6 +40,10 @@ Open turn-in route sends the stops to Shortest Path Forever.
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-bags.png" width="640" alt="The Commissions page counting bag materials without QuestieDB"></p>
 
 Without QuestieDB the page still counts the materials in your bags.
+
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/commissions-forever/main/docs/screenshots/window-empty.png" width="640" alt="The empty Commissions page saying which commissions are hidden and how to open them"></p>
+
+An empty page says what is in the way.
 
 These images are generated previews of the Commissions UI.
 
