@@ -1,30 +1,15 @@
 {
-  "input_digest": "b959efe803b858fa2e706f955f5fe1a54a57298cd8c96c974995578c07c575bb",
-  "runtime_sha256": "b959efe803b858fa2e706f955f5fe1a54a57298cd8c96c974995578c07c575bb",
-  "candidate": "72a41e8ba826052368f714742d6443a18e7b6678e1ab61439e67dfed12e90e45",
+  "input_digest": "14fa5db366e7614ab58ee4d81b9ccac58eac4d58901e7208c168deeed8a21b8c",
+  "runtime_sha256": "14fa5db366e7614ab58ee4d81b9ccac58eac4d58901e7208c168deeed8a21b8c",
+  "candidate": "993146716cd94d532e4a041f65388186fbb632a9ed9651cf1b03adb987436ac9",
   "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "41faf44a15d8790f97ed519eb0f3810f87f3948f",
+  "source_commit": "fc0d44ffdf8909888615dba4c9aaf8db6ca9798a",
   "flows": [
     {
-      "name": "empty-page",
+      "name": "window",
       "steps": [
         "sha256:903ad4c3ec8eb6fea11fdbeb920d0de1c36eabe48bb5169f3073a35b7a84348e empty-page.lua"
-      ],
-      "inputs": [
-        {
-          "click": [
-            960,
-            402
-          ]
-        }
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "empty-page-search",
-      "steps": [
-        "sha256:6d1d604f74d133bfc01e2757dfd05a0005ade75bc5c0296e9df807c3959fb0f1 empty-page-search.lua"
       ],
       "inputs": [
         {
@@ -39,12 +24,8 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/0d00dc24c5989bb8d6e16c725cc60091/raw/2504ca4abd3cc66b06a3b984564302810490bf9e/1-empty-page.png",
-      "sha256": "0dccaa3d70431da43d59a0586156b4e598f255cf0f19d4a020339ed43d775cb1"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/0d00dc24c5989bb8d6e16c725cc60091/raw/2504ca4abd3cc66b06a3b984564302810490bf9e/2-empty-page-search.png",
-      "sha256": "da3826ee9d67b31653afeed0f56f4c4da60bdd67c8e5c32e8ba22ea9f31d90cc"
+      "url": "https://gist.githubusercontent.com/cjber/c6d93c5d188ff0f1580d227067678e69/raw/5b5742a1a75d52108b2a1ecb3589bb6bf3ba5ff8/1-window.png",
+      "sha256": "c3817ca8d171ad398d11f1289df025c7075826fc699bc2e850877799fd3103de"
     }
   ]
 }
