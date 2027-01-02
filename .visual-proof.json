@@ -1,15 +1,30 @@
 {
-  "input_digest": "14fa5db366e7614ab58ee4d81b9ccac58eac4d58901e7208c168deeed8a21b8c",
-  "runtime_sha256": "14fa5db366e7614ab58ee4d81b9ccac58eac4d58901e7208c168deeed8a21b8c",
-  "candidate": "993146716cd94d532e4a041f65388186fbb632a9ed9651cf1b03adb987436ac9",
+  "input_digest": "6209f33e10d98f003830f8995437ef99a5a6cad066d48e8f99e02a791c8fee38",
+  "runtime_sha256": "6209f33e10d98f003830f8995437ef99a5a6cad066d48e8f99e02a791c8fee38",
+  "candidate": "f24ba6845a36d127ce6fbe1263573ba0095cf9f0a39b814175835f45c76d49b2",
   "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "fc0d44ffdf8909888615dba4c9aaf8db6ca9798a",
+  "source_commit": "f3f5535a8a0710b874a23004b09553afa0c50eec",
   "flows": [
     {
       "name": "window",
       "steps": [
-        "sha256:903ad4c3ec8eb6fea11fdbeb920d0de1c36eabe48bb5169f3073a35b7a84348e empty-page.lua"
+        "sha256:4e5eb5d01131fe88ff2124c8d9f0e20940a3d0a8c320fdcb984b6e9ad034f000 window.lua"
+      ],
+      "inputs": [
+        {
+          "click": [
+            960,
+            402
+          ]
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "search",
+      "steps": [
+        "sha256:02bc669be1c56dc705923e3067fc4a9396ac75b9a4321abaf6f23d3107c7c461 search.lua"
       ],
       "inputs": [
         {
@@ -24,8 +39,12 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/c6d93c5d188ff0f1580d227067678e69/raw/5b5742a1a75d52108b2a1ecb3589bb6bf3ba5ff8/1-window.png",
-      "sha256": "c3817ca8d171ad398d11f1289df025c7075826fc699bc2e850877799fd3103de"
+      "url": "https://gist.githubusercontent.com/cjber/3f81ccc76524a76c9bda7fe8827a5507/raw/17223f57b9c33401c1b017dd6a2ed56d8c9345d6/1-window.png",
+      "sha256": "d4c38e7c324dc04b72640365416c47271253494e5d7ecf8bb0c59836f625270c"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/3f81ccc76524a76c9bda7fe8827a5507/raw/17223f57b9c33401c1b017dd6a2ed56d8c9345d6/2-search.png",
+      "sha256": "06387cca2e2bb0dd1340256807a5752c76584f6899464504efde0c5a2e7372a9"
     }
   ]
 }
